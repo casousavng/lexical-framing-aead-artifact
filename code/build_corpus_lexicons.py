@@ -6,9 +6,9 @@ Builds reproducible real-world English corpora and lexicons for the SECRYPT 2027
   3. Produces four evaluated lexicons + empirical unigram distribution (train split only):
        - V_op (M=20): closed-domain industrial/SCADA telemetry commands (disjoint from cover sets)
        - V_naive_ab (N=256): alphabetically truncated first 256 BIP-39 words (alphabet-bias pitfall)
-       - V_balanced (N=256): stratified a-z common English words (matching train initial-letter share)
+       - V_balanced (N=256): stratified a-z common English words (Hamilton apportionment on train initial-letter share)
        - V_bip39 (N=2048): official BIP-39 English wordlist
-       - V_distmatch (N=4096): top 4,096 real WikiText-2 train words (all in external dict) with empirical counts
+       - V_distmatch (N=14,602): full WikiText-2 train dictionary vocabulary (all in external dict) with empirical counts
 """
 
 from __future__ import annotations
@@ -127,15 +127,17 @@ def main() -> None:
         if len(w) >= 3:
             candidates_by_letter[w[0]].append(w)
 
+    # Hamilton largest-remainder apportionment matching train initial-letter probabilities
+    # (no artificial floor=1 on ultra-rare letters x/z whose expected quota is < 0.1)
     quotas = {}
     remainders = {}
     for ch in sorted(candidates_by_letter):
         exact = 256.0 * first_letter_counts[ch] / total_fl
-        base = min(len(candidates_by_letter[ch]), max(1 if candidates_by_letter[ch] else 0, int(exact)))
+        base = min(len(candidates_by_letter[ch]), int(exact))
         quotas[ch] = base
-        remainders[ch] = exact - int(exact)
+        remainders[ch] = exact - base
     while sum(quotas.values()) > 256:
-        ch = min((c for c in quotas if quotas[c] > 1), key=lambda c: remainders[c])
+        ch = min((c for c in quotas if quotas[c] > 0), key=lambda c: remainders[c])
         quotas[ch] -= 1
     while sum(quotas.values()) < 256:
         ch = max((c for c in quotas if quotas[c] < len(candidates_by_letter[c])), key=lambda c: remainders[c])

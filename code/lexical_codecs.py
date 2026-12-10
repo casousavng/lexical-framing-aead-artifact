@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """
 Unified Lexical Authenticated Encryption Codecs for SECRYPT 2027 Study:
-  1. ModularLexicalAEAD         : Additive (Z_N, +) framing (N=20 legacy pitfall, N=256 optimal)
-  2. StandardBase256AEAD        : Unmodified RFC 8439 + Base-256 (supports naive a-b OR balanced a-z,
-                                  optional 32-bit encrypted replay seq, optional bucket padding B)
+  1. ModularLexicalAEAD         : Additive (Z_N, +) framing (N=20 legacy pitfall, N=256 reference)
+  2. StandardBase256AEAD        : Unmodified RFC 8439 + Base-256 (naive a-c OR balanced a-z,
+                                  HKDF-SHA256 subkey, optional 32-bit encrypted replay seq & B=64 pad)
   3. BitPackedBase256AEAD       : Base-20 bit-packed + unmodified RFC 8439 + Balanced Base-256
-  4. Bip39LexicalAEAD           : Positive N != 256 (N=2048 BIP-39) with Nonce-KDF + 132-bit det-tail Tag
-  5. DistMatchedHuffmanAEAD     : Prefix-free Canonical Huffman over real WikiText-2 unigrams (N=4096)
-  6. DistMatchedArithmeticAEAD  : Exact 32-bit Integer Arithmetic coding over WikiText-2 unigrams (N=4096)
-  7. FF1LexicalCipher           : External NIST SP 800-38G FF1 baseline (radix 20 & radix 256)
+  4. Bip39LexicalAEAD           : Positive N != 256 (N=2048 BIP-39) with 99-bit Nonce-KDF + 0..10-bit det-tail
+  5. DistMatchedHuffmanAEAD     : Prefix-free Canonical Huffman over WikiText-2 train unigrams (N=14,602)
+  6. DistMatchedArithmeticAEAD  : Exact 32-bit Integer Arithmetic coding over WikiText-2 unigrams (N=14,602)
+  7. FF1LexicalCipher           : External NIST SP 800-38G FF1 baseline (radix 256)
   8. AsciiArmorAEAD             : Standard Base64 / Base32 / Hex baselines over indexed RFC 8439
+
+Security Hardening:
+  - Per-codec HKDF-SHA256 (RFC 5869) subkeys (K_aead, K_hdr) for all AEAD framing codecs.
+  - Strict MAC-before-tail/re-encode verification and uniform AuthenticationError on all open() failures.
 """
 
 from __future__ import annotations
@@ -27,13 +31,14 @@ from pathlib import Path
 from typing import Optional
 
 from crypto_core import (
+    AuthenticationError,
     NIST_FF1,
     ReplayWindow,
     aead_chacha20_poly1305_open,
     aead_chacha20_poly1305_seal,
     chacha20_block,
     chacha20_xor,
-    derive_subkeys,
+    derive_codec_subkeys,
     poly1305_aead_input,
     poly1305_key_gen,
     poly1305_mac,
@@ -258,31 +263,34 @@ class ModularLexicalAEAD:
         return " ".join(pre + ct_tokens + tag_toks)
 
     def open(self, wire: str, aad: bytes = b"") -> list[str]:
-        tokens = strict_split_ascii(wire)
-        if len(tokens) < self.k_nonce + self.t_tag:
-            raise ValueError("Frame too short.")
-        pre = tokens[: self.k_nonce]
-        ct_tokens = tokens[self.k_nonce : len(tokens) - self.t_tag]
-        tag_toks = tokens[len(tokens) - self.t_tag :]
-        nonce = self._tokens_to_bytes_canonical(pre, 12, "nonce")
-        tag = self._tokens_to_bytes_canonical(tag_toks, 16, "tag")
-        for tok in ct_tokens:
-            if tok not in self.cover_to_id:
-                raise ValueError("Invalid ciphertext cover token.")
-        ct_utf8 = " ".join(ct_tokens).encode("ascii")
-        aad_eff = f"MODLEX|N={self.n}|".encode("ascii") + aad
-        otk = poly1305_key_gen(self.key, nonce)
-        expected = poly1305_mac(poly1305_aead_input(aad_eff, ct_utf8), otk)
-        if not hmac.compare_digest(expected, tag):
-            raise ValueError("Authentication failed.")
-        shifts = self._shifts(nonce, len(ct_tokens))
-        out = []
-        for tok, sh in zip(ct_tokens, shifts):
-            idx = (self.cover_to_id[tok] - sh) % self.n
-            if idx >= len(self.v_op):
-                raise ValueError("Out-of-range operational index.")
-            out.append(self.v_op[idx])
-        return out
+        try:
+            tokens = strict_split_ascii(wire)
+            if len(tokens) < self.k_nonce + self.t_tag:
+                raise AuthenticationError("Authentication failed.")
+            pre = tokens[: self.k_nonce]
+            ct_tokens = tokens[self.k_nonce : len(tokens) - self.t_tag]
+            tag_toks = tokens[len(tokens) - self.t_tag :]
+            nonce = self._tokens_to_bytes_canonical(pre, 12, "nonce")
+            tag = self._tokens_to_bytes_canonical(tag_toks, 16, "tag")
+            for tok in ct_tokens:
+                if tok not in self.cover_to_id:
+                    raise AuthenticationError("Authentication failed.")
+            ct_utf8 = " ".join(ct_tokens).encode("ascii")
+            aad_eff = f"MODLEX|N={self.n}|".encode("ascii") + aad
+            otk = poly1305_key_gen(self.key, nonce)
+            expected = poly1305_mac(poly1305_aead_input(aad_eff, ct_utf8), otk)
+            if not hmac.compare_digest(expected, tag):
+                raise AuthenticationError("Authentication failed.")
+            shifts = self._shifts(nonce, len(ct_tokens))
+            out = []
+            for tok, sh in zip(ct_tokens, shifts):
+                idx = (self.cover_to_id[tok] - sh) % self.n
+                if idx >= len(self.v_op):
+                    raise AuthenticationError("Authentication failed.")
+                out.append(self.v_op[idx])
+            return out
+        except ValueError as exc:
+            raise AuthenticationError("Authentication failed.") from exc
 
 
 # ==============================================================================
@@ -298,7 +306,7 @@ class StandardBase256AEAD:
 
     def __init__(
         self,
-        key: bytes,
+        master_key: bytes,
         v_op: list[str],
         v_cover_256: list[str],
         bucket_size: int = 0,
@@ -307,7 +315,7 @@ class StandardBase256AEAD:
     ) -> None:
         if len(v_cover_256) != 256:
             raise ValueError("Base-256 cover list must have 256 words.")
-        self.key = key
+        self.k_aead, _ = derive_codec_subkeys(master_key, tag_label)
         self.v_op = list(v_op)
         self.v_cover = list(v_cover_256)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
@@ -330,7 +338,7 @@ class StandardBase256AEAD:
             words, self.op_to_id, seq=seq if self.use_seq else None, bucket_size=self.bucket_size
         )
         aad_eff = f"{self.tag_label}|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + aad
-        ct, tag = aead_chacha20_poly1305_seal(self.key, nonce, plain, aad_eff)
+        ct, tag = aead_chacha20_poly1305_seal(self.k_aead, nonce, plain, aad_eff)
         blob = nonce + ct + tag
         return " ".join(self.v_cover[b] for b in blob)
 
@@ -340,21 +348,21 @@ class StandardBase256AEAD:
         aad: bytes = b"",
         replay_window: Optional[ReplayWindow] = None,
     ) -> tuple[list[str], Optional[int]]:
-        tokens = strict_split_ascii(wire)
-        if len(tokens) < 28:
-            raise ValueError("Frame too short.")
         try:
+            tokens = strict_split_ascii(wire)
+            if len(tokens) < 28:
+                raise AuthenticationError("Authentication failed.")
             blob = bytes(self.cover_to_id[t] for t in tokens)
-        except KeyError as exc:
-            raise ValueError("Invalid cover token.") from exc
-        nonce = blob[:12]
-        ct = blob[12:-16]
-        tag = blob[-16:]
-        aad_eff = f"{self.tag_label}|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + aad
-        plain = aead_chacha20_poly1305_open(self.key, nonce, ct, tag, aad_eff)
-        return unpack_operational_indices(
-            plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
-        )
+            nonce = blob[:12]
+            ct = blob[12:-16]
+            tag = blob[-16:]
+            aad_eff = f"{self.tag_label}|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + aad
+            plain = aead_chacha20_poly1305_open(self.k_aead, nonce, ct, tag, aad_eff)
+            return unpack_operational_indices(
+                plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
+            )
+        except (KeyError, ValueError) as exc:
+            raise AuthenticationError("Authentication failed.") from exc
 
 
 # ==============================================================================
@@ -362,8 +370,8 @@ class StandardBase256AEAD:
 # ==============================================================================
 
 class BitPackedBase256AEAD:
-    def __init__(self, key: bytes, v_op: list[str], v_cover_256: list[str], use_seq: bool = False) -> None:
-        self.key = key
+    def __init__(self, master_key: bytes, v_op: list[str], v_cover_256: list[str], use_seq: bool = False) -> None:
+        self.k_aead, _ = derive_codec_subkeys(master_key, "PACK256")
         self.v_op = list(v_op)
         self.v_cover = list(v_cover_256)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
@@ -374,26 +382,26 @@ class BitPackedBase256AEAD:
         nonce = os.urandom(12) if nonce is None else nonce
         plain = pack_base20_bits(words, self.op_to_id, seq=seq if self.use_seq else None)
         aad_eff = f"PACK256|S={int(self.use_seq)}|".encode("ascii") + aad
-        ct, tag = aead_chacha20_poly1305_seal(self.key, nonce, plain, aad_eff)
+        ct, tag = aead_chacha20_poly1305_seal(self.k_aead, nonce, plain, aad_eff)
         return " ".join(self.v_cover[b] for b in (nonce + ct + tag))
 
     def open(self, wire: str, aad: bytes = b"", replay_window: Optional[ReplayWindow] = None) -> tuple[list[str], Optional[int]]:
-        tokens = strict_split_ascii(wire)
-        if len(tokens) < 28:
-            raise ValueError("Frame too short.")
         try:
+            tokens = strict_split_ascii(wire)
+            if len(tokens) < 28:
+                raise AuthenticationError("Authentication failed.")
             blob = bytes(self.cover_to_id[t] for t in tokens)
-        except KeyError as exc:
-            raise ValueError("Invalid cover token.") from exc
-        aad_eff = f"PACK256|S={int(self.use_seq)}|".encode("ascii") + aad
-        plain = aead_chacha20_poly1305_open(self.key, blob[:12], blob[12:-16], blob[-16:], aad_eff)
-        return unpack_base20_bits(plain, self.v_op, has_seq=self.use_seq, replay_window=replay_window)
+            aad_eff = f"PACK256|S={int(self.use_seq)}|".encode("ascii") + aad
+            plain = aead_chacha20_poly1305_open(self.k_aead, blob[:12], blob[12:-16], blob[-16:], aad_eff)
+            return unpack_base20_bits(plain, self.v_op, has_seq=self.use_seq, replay_window=replay_window)
+        except (KeyError, ValueError) as exc:
+            raise AuthenticationError("Authentication failed.") from exc
 
 
 # ==============================================================================
 # 4. Positive N != 256 Construction: Official BIP-39 (N = 2048 = 2^11)
 #    Solves 11 !| 96 and 11 !| 128 via Nonce-KDF (99-bit uniform preamble)
-#    and deterministic pseudorandom 4-bit tag tail (132-bit uniform suffix).
+#    and deterministic pseudorandom 0..10-bit padding tail verified post-MAC.
 # ==============================================================================
 
 class Bip39LexicalAEAD:
@@ -402,9 +410,8 @@ class Bip39LexicalAEAD:
       - Preamble: 9 uniform random BIP-39 words (99 bits, ZERO MSB skew across all 2048 words).
         96-bit ChaCha20 nonce derived via SHA-256("BIP39-NONCE-V1|" || raw_99b)[:12].
       - Body + Tag: 2-byte encrypted length + ciphertext + 16-byte Poly1305 tag, padded to an
-        exact multiple of 11 bits with deterministic pseudorandom tail bits from K_hdr.
-      - Zero MSB skew on every word (including preamble and final tag word), zero overflow
-        malleability (tail bits verified post-MAC), compact 11 bits/word wire footprint.
+        exact multiple of 11 bits with deterministic 0..10-bit pseudorandom tail from K_hdr.
+      - Strict MAC-first verification (Poly1305 runs before tail check) + uniform AuthenticationError.
     """
 
     def __init__(
@@ -417,7 +424,7 @@ class Bip39LexicalAEAD:
     ) -> None:
         if len(v_bip39) != 2048:
             raise ValueError("BIP-39 list must contain 2048 words.")
-        self.k_aead, self.k_hdr = derive_subkeys(master_key)
+        self.k_aead, self.k_hdr = derive_codec_subkeys(master_key, "BIP39")
         self.v_op = list(v_op)
         self.v_cover = list(v_bip39)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
@@ -484,48 +491,59 @@ class Bip39LexicalAEAD:
         aad: bytes = b"",
         replay_window: Optional[ReplayWindow] = None,
     ) -> tuple[list[str], Optional[int]]:
-        tokens = strict_split_ascii(wire)
-        if len(tokens) < 9 + 14:
-            raise ValueError("Frame too short.")
         try:
+            tokens = strict_split_ascii(wire)
+            if len(tokens) < 9 + 14:
+                raise AuthenticationError("Authentication failed.")
             ids = [self.cover_to_id[t] for t in tokens]
-        except KeyError as exc:
-            raise ValueError("Invalid BIP-39 token.") from exc
-        pre_indices = ids[:9]
-        body_ids = ids[9:]
-        nonce = self._derive_nonce(pre_indices)
-        hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
+            pre_indices = ids[:9]
+            body_ids = ids[9:]
+            nonce = self._derive_nonce(pre_indices)
+            hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
 
-        val = 0
-        for idx in body_ids:
-            val = (val << 11) | idx
-        total_bits = len(body_ids) * 11
-        if total_bits < 16:
-            raise ValueError("Truncated body.")
-        top16 = val >> (total_bits - 16)
-        len_masked = bytes([(top16 >> 8) & 0xFF, top16 & 0xFF])
-        ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
-        payload_bytes = 2 + ct_len + 16
-        payload_bits = payload_bytes * 8
-        rem = total_bits - payload_bits
-        if not (0 <= rem < 11):
-            raise ValueError("Non-canonical BIP-39 framing length.")
-        tail_expected = ((hdr_ks[2] << 8) | hdr_ks[3]) & ((1 << rem) - 1) if rem else 0
-        tail_actual = val & ((1 << rem) - 1) if rem else 0
-        if tail_actual != tail_expected:
-            raise ValueError("Non-canonical BIP-39 trailing bits.")
-        payload = (val >> rem).to_bytes(payload_bytes, "big")
-        ct = payload[2:-16]
-        tag = payload[-16:]
-        aad_eff = f"BIP39|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
-        plain = aead_chacha20_poly1305_open(self.k_aead, nonce, ct, tag, aad_eff)
-        return unpack_operational_indices(
-            plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
-        )
+            val = 0
+            for idx in body_ids:
+                val = (val << 11) | idx
+            total_bits = len(body_ids) * 11
+            top16 = val >> (total_bits - 16)
+            len_masked = bytes([(top16 >> 8) & 0xFF, top16 & 0xFF])
+            ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
+            payload_bytes = 2 + ct_len + 16
+            rem = total_bits - payload_bytes * 8
+            len_ok = 0 <= rem < 11
+
+            if len_ok:
+                payload = (val >> rem).to_bytes(payload_bytes, "big")
+                ct = payload[2:-16]
+                tag = payload[-16:]
+                tail_expected = ((hdr_ks[2] << 8) | hdr_ks[3]) & ((1 << rem) - 1) if rem else 0
+                tail_actual = val & ((1 << rem) - 1) if rem else 0
+            else:
+                # MAC-first dummy evaluation matching received wire length (blocks length-header oracle)
+                fb_bytes = max(18, total_bits // 8)
+                ct = bytes(fb_bytes - 18)
+                tag = bytes(16)
+                tail_expected = 1
+                tail_actual = 0
+
+            aad_eff = f"BIP39|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
+            otk = poly1305_key_gen(self.k_aead, nonce)
+            expected_tag = poly1305_mac(poly1305_aead_input(aad_eff, ct), otk)
+            mac_ok = hmac.compare_digest(expected_tag, tag)
+            tail_ok = hmac.compare_digest(tail_actual.to_bytes(2, "big"), tail_expected.to_bytes(2, "big"))
+            if not (len_ok and mac_ok and tail_ok):
+                raise AuthenticationError("Authentication failed.")
+
+            plain = chacha20_xor(self.k_aead, 1, nonce, ct)
+            return unpack_operational_indices(
+                plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
+            )
+        except (KeyError, ValueError) as exc:
+            raise AuthenticationError("Authentication failed.") from exc
 
 
 # ==============================================================================
-# 5. Distribution-Matched Canonical Huffman Codec (N = 4096 real corpus unigrams)
+# 5. Distribution-Matched Canonical Huffman Codec (N = 14,602 WikiText-2 unigrams)
 # ==============================================================================
 
 class _HuffNode:
@@ -603,12 +621,12 @@ def build_canonical_huffman(words: list[str], counts: list[int]) -> tuple[dict[s
 class DistMatchedHuffmanAEAD:
     """
     Distribution-Matched Canonical Huffman AEAD:
-      - Inner layer: unmodified RFC 8439 ChaCha20-Poly1305 with encrypted 2-byte length
-        (K_hdr) and optional encrypted 32-bit replay seq + bucket padding B.
+      - Inner layer: unmodified RFC 8439 ChaCha20-Poly1305 with per-codec HKDF-SHA256 subkeys,
+        encrypted 2-byte length (K_hdr), and optional encrypted 32-bit replay seq + bucket padding B.
       - Outer layer: decodes uniform ciphertext+tag bitstream through canonical Huffman tree
-        matched to WikiText-2 unigram probabilities (N=4096).
-      - Deterministic K_hdr tail bits fill the partial final leaf, verified post-MAC
-        for zero trailing-word malleability and zero final-word statistical bias.
+        matched to WikiText-2 train unigram probabilities (N=14,602).
+      - Strict MAC-first verification (Poly1305 runs even on masked-length mismatch) + post-MAC
+        canonical re-encoding check + uniform AuthenticationError.
     """
 
     def __init__(
@@ -620,7 +638,7 @@ class DistMatchedHuffmanAEAD:
         bucket_size: int = 0,
         use_seq: bool = False,
     ) -> None:
-        self.k_aead, self.k_hdr = derive_subkeys(master_key)
+        self.k_aead, self.k_hdr = derive_codec_subkeys(master_key, "DMHUFF")
         self.v_op = list(v_op)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
         self.dm_words = list(dm_words)
@@ -689,31 +707,49 @@ class DistMatchedHuffmanAEAD:
         aad: bytes = b"",
         replay_window: Optional[ReplayWindow] = None,
     ) -> tuple[list[str], Optional[int]]:
-        tokens = strict_split_ascii(wire)
-        acc, total_bits = self._words_to_bitint(tokens)
-        if total_bits < 112:
-            raise ValueError("Frame too short.")
-        hdr_14 = (acc >> (total_bits - 112)).to_bytes(14, "big")
-        nonce = hdr_14[:12]
-        len_masked = hdr_14[12:14]
-        hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
-        ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
-        blob_bytes = 14 + ct_len + 16
-        blob_bits = blob_bytes * 8
-        extra = total_bits - blob_bits
-        if not (0 <= extra < self.max_depth):
-            raise ValueError("Non-canonical Huffman framing length.")
-        blob = (acc >> extra).to_bytes(blob_bytes, "big")
-        ct = blob[14:-16]
-        tag = blob[-16:]
-        aad_eff = f"DMHUFF|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
-        plain = aead_chacha20_poly1305_open(self.k_aead, nonce, ct, tag, aad_eff)
-        # Canonical trailing-bit check (blocks final-word malleability)
-        if self._bytes_to_words(blob, hdr_ks[2:10]) != tokens:
-            raise ValueError("Non-canonical trailing Huffman word.")
-        return unpack_operational_indices(
-            plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
-        )
+        try:
+            tokens = strict_split_ascii(wire)
+            acc, total_bits = self._words_to_bitint(tokens)
+            # 240 bits = 12B nonce + 2B len_masked + 0B ct + 16B tag (public wire-length minimum)
+            if total_bits < 240:
+                raise AuthenticationError("Authentication failed.")
+            hdr_14 = (acc >> (total_bits - 112)).to_bytes(14, "big")
+            nonce = hdr_14[:12]
+            len_masked = hdr_14[12:14]
+            hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
+            ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
+            blob_bytes = 14 + ct_len + 16
+            blob_bits = blob_bytes * 8
+            extra = total_bits - blob_bits
+            len_ok = 0 <= extra < self.max_depth
+
+            if len_ok:
+                blob = (acc >> extra).to_bytes(blob_bytes, "big")
+                ct = blob[14:-16]
+                tag = blob[-16:]
+            else:
+                # MAC-first dummy evaluation matching received wire bytes (blocks length-header oracle)
+                fb_ct_len = max(0, (total_bits // 8) - 30)
+                blob = b""
+                ct = bytes(fb_ct_len)
+                tag = bytes(16)
+
+            aad_eff = f"DMHUFF|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
+            otk = poly1305_key_gen(self.k_aead, nonce)
+            expected = poly1305_mac(poly1305_aead_input(aad_eff, ct), otk)
+            mac_ok = hmac.compare_digest(expected, tag)
+            if not (len_ok and mac_ok):
+                raise AuthenticationError("Authentication failed.")
+
+            # Canonical trailing-bit re-encode check strictly post-MAC
+            if self._bytes_to_words(blob, hdr_ks[2:10]) != tokens:
+                raise AuthenticationError("Authentication failed.")
+            plain = chacha20_xor(self.k_aead, 1, nonce, ct)
+            return unpack_operational_indices(
+                plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
+            )
+        except ValueError as exc:
+            raise AuthenticationError("Authentication failed.") from exc
 
 
 # ==============================================================================
@@ -765,12 +801,11 @@ def build_arithmetic_cdf(counts: list[int]) -> tuple[list[int], float]:
 
 class DistMatchedArithmeticAEAD:
     """
-    Exact 32-bit Integer Arithmetic Distribution-Matched AEAD:
+    Exact 32-bit Integer Arithmetic Distribution-Matched AEAD (N=14,602 WikiText-2 unigrams):
       - Maps uniform RFC 8439 ciphertext+tag bitstream onto WikiText-2 empirical unigram
-        probabilities with D_KL < 10^-6 bits/word (eliminating Huffman dyadic rounding).
-      - Stops cleanly as soon as exact encoder-emitted bits >= 8 * len(blob); deterministic
-        K_hdr tail bits ensure zero final-word bias and zero trailing-word malleability via
-        exact canonical re-encoding verification post-MAC.
+        probabilities with D_KL = 1.37e-4 bits/word (eliminating Huffman dyadic rounding).
+      - Per-codec HKDF-SHA256 subkeys (K_aead, K_hdr), MAC-first length verification (blocking
+        pre-MAC header-length oracles), post-MAC canonical re-encode check, uniform AuthenticationError.
     """
 
     def __init__(
@@ -782,7 +817,7 @@ class DistMatchedArithmeticAEAD:
         bucket_size: int = 0,
         use_seq: bool = False,
     ) -> None:
-        self.k_aead, self.k_hdr = derive_subkeys(master_key)
+        self.k_aead, self.k_hdr = derive_codec_subkeys(master_key, "DMARITH")
         self.v_op = list(v_op)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
         self.dm_words = list(dm_words)
@@ -924,28 +959,45 @@ class DistMatchedArithmeticAEAD:
         aad: bytes = b"",
         replay_window: Optional[ReplayWindow] = None,
     ) -> tuple[list[str], Optional[int]]:
-        tokens = strict_split_ascii(wire)
-        rec = self._words_to_bytes_prefix(tokens)
-        if len(rec) < 14:
-            raise ValueError("Frame too short.")
-        nonce = rec[:12]
-        len_masked = rec[12:14]
-        hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
-        ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
-        blob_bytes = 14 + ct_len + 16
-        if len(rec) < blob_bytes:
-            raise ValueError("Truncated arithmetic frame.")
-        blob = rec[:blob_bytes]
-        ct = blob[14:-16]
-        tag = blob[-16:]
-        aad_eff = f"DMARITH|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
-        plain = aead_chacha20_poly1305_open(self.k_aead, nonce, ct, tag, aad_eff)
-        # Canonical wire verification (rejects appended or altered trailing words)
-        if self._bits_to_words(blob, self._tail_stream(nonce)) != tokens:
-            raise ValueError("Non-canonical arithmetic wire frame.")
-        return unpack_operational_indices(
-            plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
-        )
+        try:
+            tokens = strict_split_ascii(wire)
+            rec = self._words_to_bytes_prefix(tokens)
+            # 30 bytes = 12B nonce + 2B len_masked + 0B ct + 16B tag (public wire-length minimum)
+            if len(rec) < 30:
+                raise AuthenticationError("Authentication failed.")
+            nonce = rec[:12]
+            len_masked = rec[12:14]
+            hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
+            ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
+            blob_bytes = 14 + ct_len + 16
+            len_ok = len(rec) >= blob_bytes
+
+            if len_ok:
+                blob = rec[:blob_bytes]
+                ct = blob[14:-16]
+                tag = blob[-16:]
+            else:
+                # MAC-first dummy evaluation matching received wire bytes (blocks length-header oracle)
+                blob = b""
+                ct = rec[14:-16]
+                tag = rec[-16:]
+
+            aad_eff = f"DMARITH|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
+            otk = poly1305_key_gen(self.k_aead, nonce)
+            expected = poly1305_mac(poly1305_aead_input(aad_eff, ct), otk)
+            mac_ok = hmac.compare_digest(expected, tag)
+            if not (len_ok and mac_ok):
+                raise AuthenticationError("Authentication failed.")
+
+            # Canonical wire verification strictly post-MAC (rejects appended/altered trailing words)
+            if self._bits_to_words(blob, self._tail_stream(nonce)) != tokens:
+                raise AuthenticationError("Authentication failed.")
+            plain = chacha20_xor(self.k_aead, 1, nonce, ct)
+            return unpack_operational_indices(
+                plain, self.v_op, has_seq=self.use_seq, bucket_size=self.bucket_size, replay_window=replay_window
+            )
+        except ValueError as exc:
+            raise AuthenticationError("Authentication failed.") from exc
 
 
 # ==============================================================================
@@ -1066,7 +1118,7 @@ def run_codec_self_tests() -> None:
     except ValueError:
         pass
 
-    # 5. DM-Huffman (N=4096)
+    # 5. DM-Huffman (N=14,602)
     huff = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, use_seq=True)
     for m in (1, 6, 15, 60):
         wh = huff.seal(sample[:m], aad=b"huff", seq=m)
@@ -1076,10 +1128,10 @@ def run_codec_self_tests() -> None:
     try:
         huff.open(wh + " the", aad=b"huff")
         raise AssertionError("DM-Huffman appended token not rejected!")
-    except ValueError:
+    except AuthenticationError:
         pass
 
-    # 6. DM-Arithmetic (N=4096)
+    # 6. DM-Arithmetic (N=14,602)
     arith = DistMatchedArithmeticAEAD(key, v_op, dm_w, dm_c, use_seq=True)
     for m in (1, 6, 15, 60):
         wa = arith.seal(sample[:m], aad=b"arith", seq=m)
@@ -1091,7 +1143,7 @@ def run_codec_self_tests() -> None:
             try:
                 arith.open(mutated, aad=b"arith")
                 raise AssertionError("DM-Arithmetic mutation not rejected!")
-            except ValueError:
+            except AuthenticationError:
                 pass
 
     # 7. NIST FF1 (radix 256)

@@ -3,10 +3,10 @@
 Real-Engine DPI Evaluation over Generated TCP & UDP PCAPs (SECRYPT 2027):
   - Pure-Python RFC-compliant PCAP / Ethernet / IPv4 / TCP (3-way handshake + PSH/ACK) & UDP writer
   - Executes REAL Suricata 8.0.8 (`suricata -r <pcap> -S <rules>`)
-  - Executes REAL nDPI 6.0.0 (`ndpiReader -i <pcap> -v 2`)
+  - Executes REAL nDPI 6.0.0 (`ndpiReader -i <pcap>`) on BOTH TCP and UDP PCAPs
   - Evaluates Wu et al. (USENIX Security 2023) GFW TCP first-data-packet filter
   - Evaluates external 234,454-word English dictionary check (F4) & UDP/IPv4 1,472 B MTU limit
-  - Includes Bucket-Padded (B=64) modes alongside unpadded modes across 14 profiles
+  - Includes Bucket-Padded (B=64) modes alongside unpadded modes across 18 profiles (36,000 packets)
 """
 
 from __future__ import annotations
@@ -383,7 +383,7 @@ def main() -> None:
                 m_words.extend(templates[rng.randrange(len(templates))])
             msgs.append(m_words)
 
-        # Build payloads for each of the 15 profiles
+        # Build payloads for each of the 18 profiles
         profiles: list[tuple[str, list[bytes]]] = []
 
         def gen_list(fn) -> list[bytes]:
@@ -462,6 +462,7 @@ def main() -> None:
             write_udp_flows_pcap(udp_pcap, payloads, dport=44333)
             suri_tcp = run_suricata_on_pcap(tcp_pcap, rules_path, conf_path)
             suri_udp = run_suricata_on_pcap(udp_pcap, rules_path, conf_path)
+            ndpi_tcp = run_ndpi_on_pcap(tcp_pcap)
             ndpi_udp = run_ndpi_on_pcap(udp_pcap)
 
             entry = {
@@ -479,6 +480,8 @@ def main() -> None:
                 "suricata_tcp_alert_pct": round(suri_tcp["flows_alerted"] / N_PKTS * 100.0, 2),
                 "suricata_tcp_sids": suri_tcp["alerts_by_sid"],
                 "suricata_udp_alert_pct": round(suri_udp["flows_alerted"] / N_PKTS * 100.0, 2),
+                "ndpi_tcp_susp_entropy_pct": round(ndpi_tcp["susp_entropy_flows"] / N_PKTS * 100.0, 2),
+                "ndpi_tcp_risk_stats": ndpi_tcp["risk_stats"],
                 "ndpi_udp_susp_entropy_pct": round(ndpi_udp["susp_entropy_flows"] / N_PKTS * 100.0, 2),
                 "ndpi_udp_risk_stats": ndpi_udp["risk_stats"],
             }
@@ -486,7 +489,7 @@ def main() -> None:
             print(
                 f"  {pname:23s} | {entry['mean_bytes']:6.1f}B | MTU:{entry['udp_mtu_ok_pct']:5.1f}% | "
                 f"GFW:{entry['gfw_block_pct']:5.1f}% | F4s/80:{entry['f4_strict_dict_pct']:5.1f}/{entry['f4_80pct_dict_pct']:5.1f}% | "
-                f"Suri:{entry['suricata_tcp_alert_pct']:5.1f}% | nDPI-Ent:{entry['ndpi_udp_susp_entropy_pct']:5.1f}%"
+                f"Suri:{entry['suricata_tcp_alert_pct']:5.1f}% | nDPI-TCP/UDP:{entry['ndpi_tcp_susp_entropy_pct']:5.1f}/{entry['ndpi_udp_susp_entropy_pct']:5.1f}%"
             )
         all_results["regimes"][regime_name] = regime_out
 

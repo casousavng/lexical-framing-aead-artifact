@@ -2,6 +2,7 @@
 """
 Pure-Python Cryptographic Primitives for SECRYPT 2027 Study (Zero Third-Party Dependencies):
   - RFC 8439 ChaCha20 & Poly1305 AEAD (using stdlib hmac.compare_digest)
+  - RFC 5869 HKDF-SHA256 per-codec domain-separated subkey derivation
   - RFC 6479-style 64-slot Sliding-Window Replay Protection (state updated only post-MAC)
   - Pure-Python AES-128 & NIST SP 800-38G FF1 (external arbitrary-radix FPE baseline)
 """
@@ -21,6 +22,10 @@ from typing import Iterable
 
 CHACHA_CONSTANTS = (0x61707865, 0x3320646E, 0x79622D32, 0x6B206574)
 POLY1305_P = (1 << 130) - 5
+
+
+class AuthenticationError(ValueError):
+    """Uniform authentication/parsing/replay failure exception preventing error-message oracles."""
 
 
 def rotl32(v: int, c: int) -> int:
@@ -140,20 +145,48 @@ def aead_chacha20_poly1305_open(
     key: bytes, nonce: bytes, ciphertext: bytes, tag: bytes, aad: bytes = b""
 ) -> bytes:
     if len(tag) != 16:
-        raise ValueError("Authentication failed.")
+        raise AuthenticationError("Authentication failed.")
     otk = poly1305_key_gen(key, nonce)
     expected = poly1305_mac(poly1305_aead_input(aad, ciphertext), otk)
     if not hmac.compare_digest(expected, tag):
-        raise ValueError("Authentication failed.")
+        raise AuthenticationError("Authentication failed.")
     return chacha20_xor(key, 1, nonce, ciphertext)
 
 
-def derive_subkeys(master_key: bytes) -> tuple[bytes, bytes]:
-    """Domain-separated subkeys: (K_aead, K_hdr) via SHA-256."""
+def hkdf_extract(salt: bytes, ikm: bytes) -> bytes:
+    """RFC 5869 HKDF-Extract using HMAC-SHA256."""
+    if not salt:
+        salt = bytes(32)
+    return hmac.new(salt, ikm, hashlib.sha256).digest()
+
+
+def hkdf_expand(prk: bytes, info: bytes, length: int) -> bytes:
+    """RFC 5869 HKDF-Expand using HMAC-SHA256."""
+    if length < 0 or length > 255 * 32:
+        raise ValueError("Invalid HKDF output length.")
+    n = (length + 31) // 32
+    okm = bytearray()
+    t = b""
+    for i in range(1, n + 1):
+        t = hmac.new(prk, t + info + bytes([i]), hashlib.sha256).digest()
+        okm.extend(t)
+    return bytes(okm[:length])
+
+
+def hkdf_sha256(ikm: bytes, length: int, salt: bytes = b"", info: bytes = b"") -> bytes:
+    """Full RFC 5869 HKDF-SHA256 (Extract + Expand)."""
+    return hkdf_expand(hkdf_extract(salt, ikm), info, length)
+
+
+def derive_codec_subkeys(master_key: bytes, codec_id: str) -> tuple[bytes, bytes]:
+    """Per-codec domain-separated subkeys (K_aead, K_hdr) via RFC 5869 HKDF-SHA256."""
     if len(master_key) != 32:
         raise ValueError("Master key must be 32 bytes.")
-    k_aead = hashlib.sha256(b"LEXAEAD-K-AEAD-V1|" + master_key).digest()
-    k_hdr = hashlib.sha256(b"LEXAEAD-K-HDR-V1|" + master_key).digest()
+    if not codec_id or not codec_id.isascii():
+        raise ValueError("codec_id must be non-empty ASCII.")
+    prk = hkdf_extract(b"LEXAEAD-HKDF-SALT-V2", master_key)
+    k_aead = hkdf_expand(prk, f"{codec_id}|K-AEAD-V2".encode("ascii"), 32)
+    k_hdr = hkdf_expand(prk, f"{codec_id}|K-HDR-V2".encode("ascii"), 32)
     return k_aead, k_hdr
 
 
@@ -386,6 +419,20 @@ class NIST_FF1:
 
 
 def run_self_tests() -> None:
+    # 0. Official RFC 5869 Appendix A.1 HKDF-SHA256 test vector
+    ikm_a1 = bytes.fromhex("0b" * 22)
+    salt_a1 = bytes.fromhex("000102030405060708090a0b0c")
+    info_a1 = bytes.fromhex("f0f1f2f3f4f5f6f7f8f9")
+    exp_prk_a1 = bytes.fromhex("077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5")
+    exp_okm_a1 = bytes.fromhex(
+        "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+    )
+    assert hkdf_extract(salt_a1, ikm_a1) == exp_prk_a1
+    assert hkdf_sha256(ikm_a1, 42, salt=salt_a1, info=info_a1) == exp_okm_a1
+    ka1, kh1 = derive_codec_subkeys(bytes(32), "DMHUFF")
+    ka2, kh2 = derive_codec_subkeys(bytes(32), "DMARITH")
+    assert len({ka1, kh1, ka2, kh2}) == 4
+
     # 1. NIST FIPS 197 AES-128 KAT
     aes_k = bytes.fromhex("000102030405060708090a0b0c0d0e0f")
     aes_pt = bytes.fromhex("00112233445566778899aabbccddeeff")

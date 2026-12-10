@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """
 Blind Statistical & Linguistic Red-Team Suite against Real Held-Out WikiText-2 Prose (SECRYPT 2027).
-All six detectors are trained EXCLUSIVELY on WikiText-2 train (1.60M tokens) with ZERO knowledge
-of any cover lexicon, and evaluated on 1,000 encrypted packets vs. 1,000 disjoint held-out
-WikiText-2 test prose excerpts (179.7k tokens):
-  D1: Blind First-Letter Distribution (chi-square / negative log-likelihood vs. train a-z shares)
-  D2: Blind Word-Length Distribution (negative log-likelihood vs. train word lengths 1..20)
-  D3: Blind Stopword Density (fraction of top-30 English function words)
-  D4: Blind Empirical Unigram / Zipf Log-Likelihood (Laplace-smoothed train unigram model)
-  D5: Blind Character-Bigram Markov Log-Likelihood (27x27 a-z + space transitions)
-  D6: Blind Word-Bigram Markov Log-Likelihood (2nd-order syntax/phrase model -> Parrot-is-Dead frontier)
+All detectors are trained EXCLUSIVELY on intact (unfiltered) WikiText-2 train (1,596,168 tokens)
+with ZERO knowledge of any cover lexicon, and evaluated against STRICTLY DISJOINT non-overlapping
+excerpts from held-out WikiText-2 test (179,702 tokens):
+  D0: Blind Dictionary-Purity / OOV Rate (negated fraction outside /usr/share/dict/words)
+  D1: Blind First-Letter Pearson Chi-Square (a..z vs. train shares)
+  D2: Blind Word-Length Pearson Chi-Square (lengths 1..20 vs. train shares)
+  D3: Blind Stopword Density (fraction of top-30 English function words from train)
+  D4: Blind Empirical Unigram / Zipf NLL (Laplace-smoothed train unigram model)
+  D5: Blind Character-Bigram Markov NLL (27x27 a-z + space on intact train text)
+  D6: Blind Type-Token Ratio (TTR = |unique(w)| / |w|, direct topical-repetition detector)
+  D7: Blind Word-Bigram Markov NLL (2nd-order syntax on intact train prose -> Parrot-is-Dead frontier)
+  DJ: 5-Fold Cross-Validated Joint L2 Logistic Regression combining non-bigram features (D1..D6)
+
+Also reports a dictionary-matched support control (filtering test prose to /usr/share/dict/words)
+to separate OOV/proper-noun shift from intrinsic unigram matching.
 """
 
 from __future__ import annotations
@@ -59,68 +65,110 @@ def roc_auc_signed(pos_scores: list[float], neg_scores: list[float]) -> tuple[fl
     return s_auc, max(s_auc, 1.0 - s_auc)
 
 
-def best_balanced_acc(pos_scores: list[float], neg_scores: list[float]) -> float:
-    """Best threshold balanced accuracy (TPR+TNR)/2 over both directions."""
-    # Check both higher=pos and lower=pos
-    best = 0.5
-    n_p = len(pos_scores)
-    n_n = len(neg_scores)
-    for sign in (1.0, -1.0):
-        pts = sorted([(sign * s, 1) for s in pos_scores] + [(sign * s, 0) for s in neg_scores], key=lambda x: x[0])
-        tp = n_p
-        tn = 0
-        i = 0
-        while i < len(pts):
-            j = i
-            while j < len(pts) and pts[j][0] == pts[i][0]:
-                if pts[j][1] == 1:
-                    tp -= 1
-                else:
-                    tn += 1
-                j += 1
-            acc = 0.5 * (tp / n_p + tn / n_n)
-            if acc > best:
-                best = acc
-            i = j
-    return best
+def logistic_5fold_auc(
+    pos_feats: list[list[float]],
+    neg_feats: list[list[float]],
+    l2: float = 1e-2,
+    steps: int = 120,
+    lr: float = 0.25,
+) -> float:
+    """Zero-dependency 5-fold cross-validated L2-regularized logistic regression ROC-AUC."""
+    n_pos = len(pos_feats)
+    n_neg = len(neg_feats)
+    d = len(pos_feats[0])
+    # Deterministic fold assignment preserving class balance
+    pos_oof: list[float] = []
+    neg_oof: list[float] = []
+
+    for fold in range(5):
+        tr_x: list[list[float]] = []
+        tr_y: list[float] = []
+        te_pos: list[list[float]] = []
+        te_neg: list[list[float]] = []
+        for idx, x in enumerate(pos_feats):
+            if idx % 5 == fold:
+                te_pos.append(x)
+            else:
+                tr_x.append(x)
+                tr_y.append(1.0)
+        for idx, x in enumerate(neg_feats):
+            if idx % 5 == fold:
+                te_neg.append(x)
+            else:
+                tr_x.append(x)
+                tr_y.append(0.0)
+
+        # Standardize strictly using training fold statistics
+        n_tr = len(tr_x)
+        means = [sum(row[j] for row in tr_x) / n_tr for j in range(d)]
+        stds = [
+            max(1e-8, math.sqrt(sum((row[j] - means[j]) ** 2 for row in tr_x) / n_tr))
+            for j in range(d)
+        ]
+        tr_z = [[(row[j] - means[j]) / stds[j] for j in range(d)] for row in tr_x]
+
+        w = [0.0] * d
+        b = 0.0
+        for _ in range(steps):
+            gw = [l2 * w[j] for j in range(d)]
+            gb = 0.0
+            for row, y in zip(tr_z, tr_y):
+                z = b + sum(w[j] * row[j] for j in range(d))
+                z = max(-30.0, min(30.0, z))
+                p = 1.0 / (1.0 + math.exp(-z))
+                err = p - y
+                gb += err
+                for j in range(d):
+                    gw[j] += err * row[j]
+            inv_n = 1.0 / n_tr
+            b -= lr * gb * inv_n
+            for j in range(d):
+                w[j] -= lr * gw[j] * inv_n
+
+        for row in te_pos:
+            z = b + sum(w[j] * (row[j] - means[j]) / stds[j] for j in range(d))
+            pos_oof.append(z)
+        for row in te_neg:
+            z = b + sum(w[j] * (row[j] - means[j]) / stds[j] for j in range(d))
+            neg_oof.append(z)
+
+    _, ts_auc = roc_auc_signed(pos_oof, neg_oof)
+    return ts_auc
 
 
 class BlindCorpusDetectors:
-    """Six blind statistical detectors trained strictly on WikiText-2 train."""
+    """Eight blind statistical detectors trained strictly on intact WikiText-2 train."""
 
     def __init__(self, train_tokens: list[str], ext_dict: set[str]) -> None:
-        # Filter train tokens to ext_dict so real prose comparison is on the same lexical support
-        clean = [w for w in train_tokens if w in ext_dict]
-        n_tok = len(clean)
-        word_counts = collections.Counter(clean)
+        self.ext_dict = ext_dict
+        n_tok = len(train_tokens)
+        word_counts = collections.Counter(train_tokens)
         self.vocab_size = len(word_counts)
 
-        # D1: First-letter log-probs (a..z)
-        fl_counts = collections.Counter(w[0] for w in clean)
+        # D1: First-letter probs (a..z) on intact train prose
+        fl_counts = collections.Counter(w[0] for w in train_tokens)
         self.fl_probs = {chr(c): (fl_counts[chr(c)] + 1.0) / (n_tok + 26.0) for c in range(ord("a"), ord("z") + 1)}
 
-        # D2: Word-length log-probs (1..20)
-        wl_counts = collections.Counter(len(w) for w in clean)
+        # D2: Word-length probs (1..20) on intact train prose
+        wl_counts = collections.Counter(min(20, len(w)) for w in train_tokens)
         self.wl_probs = {L: (wl_counts[L] + 1.0) / (n_tok + 20.0) for L in range(1, 21)}
 
-        # D3: Top-30 English function/stop words from train
+        # D3: Top-30 English function/stop words learned from intact train
         self.stopwords = set(w for w, _ in word_counts.most_common(30))
 
-        # D4: Blind Empirical Unigram NLL (Laplace-smoothed over train vocab + OOV mass)
+        # D4: Blind Empirical Unigram NLL (Laplace-smoothed over full train vocab)
         denom_u = n_tok + self.vocab_size + 1.0
         self.unigram_nll = {w: -math.log2((c + 1.0) / denom_u) for w, c in word_counts.items()}
         self.unigram_oov_nll = -math.log2(1.0 / denom_u)
 
-        # D5: Blind Character-Bigram NLL (27 chars: a..z + space)
+        # D5: Blind Character-Bigram NLL (27 chars: a..z + space) on intact train sentences
         chars = "abcdefghijklmnopqrstuvwxyz "
-        c2i = {c: i for i, c in enumerate(chars)}
-        self.c2i = c2i
-        # Sample first 250k words for fast char-bigram training (1.4M chars)
-        text_sample = " ".join(clean[:250_000])
+        self.c2i = {c: i for i, c in enumerate(chars)}
+        text_sample = " ".join(train_tokens[:300_000])
         bg = [[1] * 27 for _ in range(27)]
         prev = 26
         for ch in text_sample:
-            idx = c2i.get(ch, 26)
+            idx = self.c2i.get(ch, 26)
             bg[prev][idx] += 1
             prev = idx
         self.char_bg_nll = []
@@ -128,31 +176,33 @@ class BlindCorpusDetectors:
             s = sum(row)
             self.char_bg_nll.append([-math.log2(v / s) for v in row])
 
-        # D6: Blind Word-Bigram Markov NLL (interpolated add-alpha with unigram backoff)
+        # D7: Blind Word-Bigram Markov NLL on intact train prose (no deleted words!)
         self.word_counts = word_counts
-        self.n_tok = n_tok
         bigrams = collections.Counter()
-        for a, b in zip(clean, clean[1:]):
+        for a, b in zip(train_tokens, train_tokens[1:]):
             bigrams[(a, b)] += 1
         self.bigrams = bigrams
-        # Keep unigram probability lookup for Jelinek-Mercer interpolation (lambda=0.65)
         self.uni_p = {w: (c + 1.0) / denom_u for w, c in word_counts.items()}
         self.uni_oov_p = 1.0 / denom_u
 
     def score_all(self, tokens: list[str]) -> dict[str, float]:
         n = max(1, len(tokens))
-        # D1: First-letter chi-square / Pearson divergence from real English initial-letter frequencies
+        # D0: Negated OOV rate (encrypted dict codecs = 0.0, intact prose ~ -0.131 -> higher = encrypted)
+        oov_rate = sum(1 for w in tokens if w not in self.ext_dict) / n
+        d0_neg_oov = -oov_rate
+
+        # D1: First-letter Pearson chi-square
         fl_c = collections.Counter(w[0] for w in tokens)
         d1_chi2 = sum(((fl_c[ch] - n * p) ** 2) / (n * p) for ch, p in self.fl_probs.items())
 
-        # D2: Word-length mean NLL + chi-square against real English lengths
+        # D2: Word-length Pearson chi-square
         wl_c = collections.Counter(min(20, len(w)) for w in tokens)
         d2_chi2 = sum(((wl_c[L] - n * p) ** 2) / (n * p) for L, p in self.wl_probs.items())
 
-        # D3: Stopword fraction (real prose ~0.35, uniform cover ~0.00-0.02 -> negate so higher = encrypted)
+        # D3: Negated stopword fraction
         d3_neg_stop = -(sum(1 for w in tokens if w in self.stopwords) / n)
 
-        # D4: Mean empirical unigram negative log-likelihood (bits/word)
+        # D4: Mean empirical unigram NLL (bits/word)
         u_nll = self.unigram_nll
         oov = self.unigram_oov_nll
         d4_unigram = sum(u_nll.get(w, oov) for w in tokens) / n
@@ -169,7 +219,10 @@ class BlindCorpusDetectors:
             prev = idx
         d5_charbg = tot_c / max(1, len(s))
 
-        # D6: Mean word-bigram Jelinek-Mercer NLL (bits/transition)
+        # D6: Type-Token Ratio (unique words / total words -> higher = i.i.d., lower = topical repetition)
+        d6_ttr = len(set(tokens)) / n
+
+        # D7: Mean word-bigram Jelinek-Mercer NLL (bits/transition)
         wc = self.word_counts
         bg = self.bigrams
         up = self.uni_p
@@ -180,18 +233,32 @@ class BlindCorpusDetectors:
             ca = wc.get(a, 0)
             p_bg = (bg.get((a, b), 0) / ca) if ca > 0 else 0.0
             p_u = up.get(b, uoov)
-            p = lam * p_bg + (1.0 - lam) * p_u
-            tot_wb += -math.log2(p)
-        d6_wordbg = tot_wb / max(1, n - 1)
+            tot_wb += -math.log2(lam * p_bg + (1.0 - lam) * p_u)
+        d7_wordbg = tot_wb / max(1, n - 1)
 
         return {
+            "D0_oov_purity": d0_neg_oov,
             "D1_first_letter": d1_chi2,
             "D2_word_length": d2_chi2,
             "D3_stopword_ratio": d3_neg_stop,
             "D4_unigram_zipf": d4_unigram,
             "D5_char_bigram": d5_charbg,
-            "D6_word_bigram": d6_wordbg,
+            "D6_ttr": d6_ttr,
+            "D7_word_bigram": d7_wordbg,
         }
+
+
+def build_disjoint_slices(corpus: list[str], lengths: list[int]) -> list[list[str]]:
+    """Extracts strictly non-overlapping contiguous excerpts matching exact lengths."""
+    slices: list[list[str]] = []
+    pos = 0
+    total = len(corpus)
+    for w_len in lengths:
+        if pos + w_len > total:
+            raise RuntimeError(f"Insufficient test corpus ({total}) for non-overlapping slices at pos={pos}, w_len={w_len}")
+        slices.append(corpus[pos : pos + w_len])
+        pos += w_len
+    return slices
 
 
 def main() -> None:
@@ -203,19 +270,21 @@ def main() -> None:
     dm_w = bundle["v_distmatch_words"]
     dm_c = bundle["v_distmatch_counts"]
 
-    print("Loading WikiText-2 train/test splits and external dictionary...")
+    print("Loading intact WikiText-2 train/test splits and external dictionary...")
     with gzip.open(DATA_DIR / "en_dictionary_ascii.txt.gz", "rt", encoding="ascii") as f:
         ext_dict = set(line.strip() for line in f if line.strip())
     with gzip.open(DATA_DIR / "wikitext2_train_tokens.txt.gz", "rt", encoding="ascii") as f:
         train_tokens = f.read().split()
     with gzip.open(DATA_DIR / "wikitext2_test_tokens.txt.gz", "rt", encoding="ascii") as f:
-        test_tokens_raw = f.read().split()
-    # Disjoint held-out real prose tokens (filtered to dictionary words to avoid proper-noun skew)
-    test_tokens = [w for w in test_tokens_raw if w in ext_dict]
+        test_tokens_intact = f.read().split()
+    test_tokens_indict = [w for w in test_tokens_intact if w in ext_dict]
 
-    print(f"Training 6 blind detectors strictly on WikiText-2 train ({len(train_tokens):,} tokens)...")
+    print(
+        f"Training 8 blind detectors on INTACT WikiText-2 train ({len(train_tokens):,} tokens); "
+        f"held-out test: {len(test_tokens_intact):,} intact ({len(test_tokens_indict):,} in-dict, "
+        f"{(1 - len(test_tokens_indict)/len(test_tokens_intact))*100:.2f}% OOV)..."
+    )
     detectors = BlindCorpusDetectors(train_tokens, ext_dict)
-    print(f"Top-10 blind stopwords learned from train: {sorted(detectors.stopwords)[:10]} (30 total)")
 
     key = bytes(range(32))
     rng = random.Random(202706)
@@ -226,23 +295,34 @@ def main() -> None:
     bip39 = Bip39LexicalAEAD(key, v_op, v_bip, bucket_size=0, use_seq=True)
     dm_huff = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, bucket_size=0, use_seq=True)
     dm_arith = DistMatchedArithmeticAEAD(key, v_op, dm_w, dm_c, bucket_size=0, use_seq=True)
+    dm_arith_b64 = DistMatchedArithmeticAEAD(key, v_op, dm_w, dm_c, bucket_size=64, use_seq=True)
     ff1 = FF1LexicalCipher(key[:16], v_op, v_bal)
 
-    N_TRIALS = 1000
     det_names = [
+        "D0_oov_purity",
         "D1_first_letter",
         "D2_word_length",
         "D3_stopword_ratio",
         "D4_unigram_zipf",
         "D5_char_bigram",
-        "D6_word_bigram",
+        "D6_ttr",
+        "D7_word_bigram",
     ]
+    joint_cols = ["D1_first_letter", "D2_word_length", "D3_stopword_ratio", "D4_unigram_zipf", "D5_char_bigram", "D6_ttr"]
 
-    # Evaluate at Regime B operational length m=60 (realistic single-packet) AND long window m=200 (multi-packet flow!)
-    all_out: dict = {"n_trials": N_TRIALS, "held_out_test_tokens": len(test_tokens), "experiments": {}}
+    all_out: dict = {
+        "train_tokens_intact": len(train_tokens),
+        "test_tokens_intact": len(test_tokens_intact),
+        "test_tokens_indict": len(test_tokens_indict),
+        "test_oov_pct": round((1.0 - len(test_tokens_indict) / len(test_tokens_intact)) * 100.0, 2),
+        "disjoint_non_overlapping_test_slices": True,
+        "experiments": {},
+        "indict_support_control_m60": {},
+    }
 
-    for exp_label, m_ops in (("packet_m60", 60), ("flow_m200", 200)):
-        print(f"\n=== Blind Red-Team Evaluation: {exp_label} ({N_TRIALS} encrypted vs. {N_TRIALS} real WikiText-2 test excerpts) ===")
+    # Evaluate at m=60 (1,000 strictly disjoint slices) AND m=200 (750 strictly disjoint slices: 750*232=174k < 179.7k)
+    for exp_label, m_ops, n_trials in (("packet_m60", 60, 1000), ("flow_m200", 200, 750)):
+        print(f"\n=== Blind Red-Team (INTACT disjoint test): {exp_label} (n={n_trials}) ===")
         schemes = [
             ("std_base256_naive_ac", lambda i, msg: std_naive.seal(msg, nonce=rng.randbytes(12), seq=i).split(" ")),
             ("std_base256_balanced", lambda i, msg: std_bal.seal(msg, nonce=rng.randbytes(12), seq=i).split(" ")),
@@ -252,47 +332,89 @@ def main() -> None:
             ("dm_huffman_14k", lambda i, msg: dm_huff.seal(msg, nonce=rng.randbytes(12), seq=i).split(" ")),
             ("dm_arith_14k", lambda i, msg: dm_arith.seal(msg, nonce=rng.randbytes(12), seq=i).split(" ")),
         ]
-        # Skip FF1 at m=200 only if slow? No, 1000 calls at m=200 in pure Python FF1 would be ~30s; run FF1 at m=60 (1000 trials) and m=200 (200 trials)
+        if m_ops == 60:
+            schemes.append(
+                ("dm_arith_B64_padded", lambda i, msg: dm_arith_b64.seal(msg, nonce=rng.randbytes(12), seq=i).split(" "))
+            )
+
         exp_res = {}
         for sname, sfn in schemes:
-            n_cur = 200 if (sname == "nist_ff1_r256" and m_ops == 200) else N_TRIALS
-            pos_scores: dict[str, list[float]] = {d: [] for d in det_names}
-            neg_scores: dict[str, list[float]] = {d: [] for d in det_names}
-            tok_lens = []
+            n_cur = 200 if (sname == "nist_ff1_r256" and m_ops == 200) else n_trials
+            enc_frames: list[list[str]] = []
             for i in range(n_cur):
                 msg = [v_op[rng.randrange(20)] for _ in range(m_ops)]
-                ct_toks = sfn(i, msg)
-                w_len = len(ct_toks)
-                tok_lens.append(w_len)
-                # Match EXACT word-length window from disjoint held-out WikiText-2 test prose!
-                start = rng.randrange(0, len(test_tokens) - w_len - 1)
-                prose_toks = test_tokens[start : start + w_len]
+                enc_frames.append(sfn(i, msg))
+            lens = [len(f) for f in enc_frames]
+            prose_slices = build_disjoint_slices(test_tokens_intact, lens)
 
-                sc_pos = detectors.score_all(ct_toks)
-                sc_neg = detectors.score_all(prose_toks)
+            pos_scores: dict[str, list[float]] = {d: [] for d in det_names}
+            neg_scores: dict[str, list[float]] = {d: [] for d in det_names}
+            pos_joint: list[list[float]] = []
+            neg_joint: list[list[float]] = []
+
+            for ct_toks, pr_toks in zip(enc_frames, prose_slices):
+                sp = detectors.score_all(ct_toks)
+                sn = detectors.score_all(pr_toks)
                 for d in det_names:
-                    pos_scores[d].append(sc_pos[d])
-                    neg_scores[d].append(sc_neg[d])
+                    pos_scores[d].append(sp[d])
+                    neg_scores[d].append(sn[d])
+                pos_joint.append([sp[c] for c in joint_cols])
+                neg_joint.append([sn[c] for c in joint_cols])
 
-            metrics = {"mean_tokens": round(sum(tok_lens) / len(tok_lens), 1), "n_trials": n_cur, "detectors": {}}
+            joint_auc = logistic_5fold_auc(pos_joint, neg_joint)
+            metrics = {
+                "mean_tokens": round(sum(lens) / len(lens), 1),
+                "n_trials": n_cur,
+                "detectors": {},
+                "joint_D1_to_D6_5fold_auc": round(joint_auc, 4),
+            }
             line = f"  {sname:21s} ({metrics['mean_tokens']:5.1f}w) |"
             for d in det_names:
                 s_auc, ts_auc = roc_auc_signed(pos_scores[d], neg_scores[d])
-                acc = best_balanced_acc(pos_scores[d], neg_scores[d])
                 m_pos = sum(pos_scores[d]) / len(pos_scores[d])
                 m_neg = sum(neg_scores[d]) / len(neg_scores[d])
                 metrics["detectors"][d] = {
                     "signed_auc": round(s_auc, 4),
                     "roc_auc": round(ts_auc, 4),
-                    "balanced_acc": round(acc, 4),
                     "mean_enc": round(m_pos, 4),
                     "mean_prose": round(m_neg, 4),
                 }
                 sign_ch = "+" if s_auc >= 0.5 else "-"
                 line += f" {d[:2]}:{ts_auc:.3f}({sign_ch})"
+            line += f" | Joint(D1-6):{joint_auc:.3f}"
             print(line)
             exp_res[sname] = metrics
+
+            # Also compute dictionary-matched support control at m=60 for DM codecs
+            if m_ops == 60 and sname in ("dm_huffman_14k", "dm_arith_14k"):
+                ctrl_slices = build_disjoint_slices(test_tokens_indict, lens)
+                ctrl_det = {}
+                cp: dict[str, list[float]] = {d: [] for d in det_names}
+                cn: dict[str, list[float]] = {d: [] for d in det_names}
+                for ct_toks, pr_toks in zip(enc_frames, ctrl_slices):
+                    sp = detectors.score_all(ct_toks)
+                    sn = detectors.score_all(pr_toks)
+                    for d in det_names:
+                        cp[d].append(sp[d])
+                        cn[d].append(sn[d])
+                for d in det_names:
+                    s_a, ts_a = roc_auc_signed(cp[d], cn[d])
+                    ctrl_det[d] = {
+                        "signed_auc": round(s_a, 4),
+                        "roc_auc": round(ts_a, 4),
+                        "mean_enc": round(sum(cp[d]) / len(cp[d]), 4),
+                        "mean_prose": round(sum(cn[d]) / len(cn[d]), 4),
+                    }
+                all_out["indict_support_control_m60"][sname] = ctrl_det
+
         all_out["experiments"][exp_label] = exp_res
+
+    print("\n=== In-Dict Support Control at m=60 (removes OOV proper-noun shift) ===")
+    for sname, cdet in all_out["indict_support_control_m60"].items():
+        s = f"  {sname:16s} |"
+        for d in det_names[1:]:
+            s += f" {d[:2]}:{cdet[d]['roc_auc']:.3f}"
+        print(s)
 
     (RESULTS_DIR / "blind_detector_results.json").write_text(json.dumps(all_out, indent=2), encoding="ascii")
     print("\nSaved secrypt2027/results/blind_detector_results.json")

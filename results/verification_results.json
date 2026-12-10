@@ -1,5 +1,9 @@
 {
   "openssl_version": "OpenSSL 3.6.5 29 Sep 2026",
+  "hkdf_rfc5869": {
+    "rfc5869_app_a1_passed": true,
+    "distinct_codec_subkeys": 10
+  },
   "rfc8439_vectors": {
     "vectors_passed": 5,
     "vectors": [
@@ -24,6 +28,18 @@
   "independent_kats": {
     "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
     "nonce_hex": "a73b91c4e2085f6d19b34c82",
+    "bip39_pre_indices": [
+      10,
+      100,
+      250,
+      512,
+      777,
+      1024,
+      1500,
+      1800,
+      2047
+    ],
+    "bip39_derived_nonce_hex": "44a4c3fdc2f9643eae0dcb61",
     "plaintext": [
       "cmdalert",
       "valopen",
@@ -31,11 +47,11 @@
     ],
     "seq": 7,
     "aad": "secrypt27-kat",
-    "std_base256_kat": "role did opening the track age idea island army some form national city industry general high west while film were army from any series based due initially there river was the america out september international",
-    "bip39_kat": "access arrive butter divorce gentle length romance three zoo once chalk rose hockey mixed pause cinnamon benefit fit faint drink lawsuit marble certain belt since food atom plastic",
-    "dm_huffman_kat": "site stone somerset a of and expose in doing a of after opera among movement mystery is get the group the parish victory hill the he valkyria riley impossible by",
-    "dm_arithmetic_kat": "how music voice today during in modern that of several at were also based for and if and as for the activity new route from two in the constantine for on ulysses as for there halfway",
-    "all_verified_by_standalone_openssl": true
+    "std_base256_kat": "river did open than towards age idea island army since form music where this taking season team character total song year line their along high title term two because each title north although place again",
+    "bip39_kat": "access arrive butter divorce gentle length romance three zoo mango they correct music laundry blame river certain sword super high miss auction desert join monster seed rent try",
+    "dm_huffman_kat": "site stone somerset a of and expose in doing a of the a written gasoline its the triumph video current graduate mile the an from kyle survivor no to as accompany",
+    "dm_arithmetic_kat": "how music voice today during in modern that of several by though relatively grayish greenwich technical peak banyuls cellular the the and the cup innocence local an house command",
+    "zero_shared_code_standalone_verified": true
   },
   "tamper_and_replay": {
     "class1_body_mutations": "150/150",
@@ -46,29 +62,42 @@
     "class6_n20_overflow_malleability": "150/150",
     "class7_wire_mutations_14types": "150/150",
     "class8_replay_and_poisoning": "150/150",
-    "total_rejected": "1200/1200",
+    "class9_pre_mac_oracle_uniformity": "150/150",
+    "total_rejected": "1350/1350",
+    "uniform_error_verified": true,
     "replay_window_unpoisoned": true
   },
-  "msb_support": {
+  "msb_and_renewal": {
     "n20_nonce_msb_counts": {
       "0": 1081,
       "1": 919
     },
     "n20_nonce_msb_support": "2/20",
     "n20_tag_msb_counts": {
-      "0": 344,
-      "1": 309,
-      "2": 320,
-      "3": 315,
-      "4": 279,
-      "5": 334,
-      "6": 99
+      "0": 316,
+      "1": 296,
+      "2": 298,
+      "3": 327,
+      "4": 321,
+      "5": 319,
+      "6": 123
     },
     "n20_tag_msb_support": "7/20",
     "n256_nonce_msb_support": "256/256",
     "n256_tag_msb_support": "256/256",
-    "bip39_pre_last_distinct_in_2000": 1258,
-    "bip39_body_last_distinct_in_2000": 1278,
-    "bip39_expected_uniform_distinct_in_2000": 1276.9
+    "bip39_pre_last_distinct_in_2000": 1291,
+    "bip39_body_last_distinct_in_2000": 1251,
+    "bip39_expected_uniform_distinct_in_2000": 1276.9,
+    "kerckhoffs_renewal_audit": {
+      "trials": 1000,
+      "unpadded_byte_straddle_enc": 1000,
+      "unpadded_byte_straddle_iid": 852,
+      "unpadded_single_pkt_adv": 0.148,
+      "last_word_mean_bits_enc": 11.25,
+      "last_word_mean_bits_iid": 9.3,
+      "b64_784bit_straddle_enc": 1000,
+      "b64_784bit_straddle_iid": 57,
+      "b64_single_pkt_adv": 0.943
+    }
   }
 }

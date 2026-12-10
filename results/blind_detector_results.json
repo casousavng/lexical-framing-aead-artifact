@@ -1,681 +1,939 @@
 {
-  "n_trials": 1000,
-  "held_out_test_tokens": 156160,
+  "train_tokens_intact": 1596168,
+  "test_tokens_intact": 179702,
+  "test_tokens_indict": 156160,
+  "test_oov_pct": 13.1,
+  "disjoint_non_overlapping_test_slices": true,
   "experiments": {
     "packet_m60": {
       "std_base256_naive_ac": {
         "mean_tokens": 92.0,
         "n_trials": 1000,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1322
+          },
           "D1_first_letter": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 510.552,
-            "mean_prose": 35.3735
+            "mean_enc": 519.717,
+            "mean_prose": 36.2586
           },
           "D2_word_length": {
-            "signed_auc": 0.9871,
-            "roc_auc": 0.9871,
-            "balanced_acc": 0.989,
-            "mean_enc": 138.9301,
-            "mean_prose": 21.1928
+            "signed_auc": 0.9887,
+            "roc_auc": 0.9887,
+            "mean_enc": 115.9526,
+            "mean_prose": 20.0315
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
             "mean_enc": 0.0,
-            "mean_prose": -0.4355
+            "mean_prose": -0.3777
           },
           "D4_unigram_zipf": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 15.075,
-            "mean_prose": 9.3465
+            "mean_enc": 15.3292,
+            "mean_prose": 10.2101
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9999,
-            "roc_auc": 0.9999,
-            "balanced_acc": 0.9985,
-            "mean_enc": 3.7076,
-            "mean_prose": 3.2691
+            "signed_auc": 0.9983,
+            "roc_auc": 0.9983,
+            "mean_enc": 3.7038,
+            "mean_prose": 3.3646
           },
-          "D6_word_bigram": {
+          "D6_ttr": {
+            "signed_auc": 0.9958,
+            "roc_auc": 0.9958,
+            "mean_enc": 0.8414,
+            "mean_prose": 0.6805
+          },
+          "D7_word_bigram": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 16.5488,
-            "mean_prose": 8.3748
+            "mean_enc": 16.8088,
+            "mean_prose": 8.9501
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 1.0
       },
       "std_base256_balanced": {
         "mean_tokens": 92.0,
         "n_trials": 1000,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1322
+          },
           "D1_first_letter": {
-            "signed_auc": 0.6756,
-            "roc_auc": 0.6756,
-            "balanced_acc": 0.712,
-            "mean_enc": 65.9806,
-            "mean_prose": 34.0155
+            "signed_auc": 0.2041,
+            "roc_auc": 0.7959,
+            "mean_enc": 21.8388,
+            "mean_prose": 36.2586
           },
           "D2_word_length": {
-            "signed_auc": 0.9728,
-            "roc_auc": 0.9728,
-            "balanced_acc": 0.9605,
-            "mean_enc": 57.6028,
-            "mean_prose": 19.9059
+            "signed_auc": 0.9696,
+            "roc_auc": 0.9696,
+            "mean_enc": 56.126,
+            "mean_prose": 20.0315
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0661,
-            "mean_prose": -0.438
+            "mean_enc": -0.0653,
+            "mean_prose": -0.3777
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.99,
-            "roc_auc": 0.99,
-            "balanced_acc": 0.973,
-            "mean_enc": 10.4812,
-            "mean_prose": 9.3288
+            "signed_auc": 0.8593,
+            "roc_auc": 0.8593,
+            "mean_enc": 10.7152,
+            "mean_prose": 10.2101
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9598,
-            "roc_auc": 0.9598,
-            "balanced_acc": 0.9115,
-            "mean_enc": 3.4446,
-            "mean_prose": 3.2693
+            "signed_auc": 0.7863,
+            "roc_auc": 0.7863,
+            "mean_enc": 3.4363,
+            "mean_prose": 3.3646
           },
-          "D6_word_bigram": {
-            "signed_auc": 1.0,
-            "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 11.3573,
-            "mean_prose": 8.3711
+          "D6_ttr": {
+            "signed_auc": 0.9955,
+            "roc_auc": 0.9955,
+            "mean_enc": 0.8415,
+            "mean_prose": 0.6805
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9995,
+            "roc_auc": 0.9995,
+            "mean_enc": 11.6753,
+            "mean_prose": 8.9501
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9981
       },
       "bitpack_base256": {
         "mean_tokens": 67.0,
         "n_trials": 1000,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 0.9995,
+            "roc_auc": 0.9995,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1333
+          },
           "D1_first_letter": {
-            "signed_auc": 0.6266,
-            "roc_auc": 0.6266,
-            "balanced_acc": 0.6645,
-            "mean_enc": 57.4761,
-            "mean_prose": 32.306
+            "signed_auc": 0.2762,
+            "roc_auc": 0.7238,
+            "mean_enc": 22.0095,
+            "mean_prose": 32.362
           },
           "D2_word_length": {
-            "signed_auc": 0.948,
-            "roc_auc": 0.948,
-            "balanced_acc": 0.927,
-            "mean_enc": 45.0131,
-            "mean_prose": 19.2337
+            "signed_auc": 0.9662,
+            "roc_auc": 0.9662,
+            "mean_enc": 43.1213,
+            "mean_prose": 18.1413
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0671,
-            "mean_prose": -0.4369
+            "mean_enc": -0.067,
+            "mean_prose": -0.378
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.9803,
-            "roc_auc": 0.9803,
-            "balanced_acc": 0.9635,
-            "mean_enc": 10.4796,
-            "mean_prose": 9.3375
+            "signed_auc": 0.8312,
+            "roc_auc": 0.8312,
+            "mean_enc": 10.7032,
+            "mean_prose": 10.1878
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9368,
-            "roc_auc": 0.9368,
-            "balanced_acc": 0.8795,
-            "mean_enc": 3.4454,
-            "mean_prose": 3.2688
+            "signed_auc": 0.7846,
+            "roc_auc": 0.7846,
+            "mean_enc": 3.4345,
+            "mean_prose": 3.3577
           },
-          "D6_word_bigram": {
-            "signed_auc": 0.9998,
-            "roc_auc": 0.9998,
-            "balanced_acc": 0.9995,
-            "mean_enc": 11.3525,
-            "mean_prose": 8.3823
+          "D6_ttr": {
+            "signed_auc": 0.9917,
+            "roc_auc": 0.9917,
+            "mean_enc": 0.8825,
+            "mean_prose": 0.7249
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9989,
+            "roc_auc": 0.9989,
+            "mean_enc": 11.6666,
+            "mean_prose": 8.9437
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9984
       },
       "bip39_n2048": {
         "mean_tokens": 69.0,
         "n_trials": 1000,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 0.9987,
+            "roc_auc": 0.9987,
+            "mean_enc": -0.0056,
+            "mean_prose": -0.1351
+          },
           "D1_first_letter": {
-            "signed_auc": 0.9535,
-            "roc_auc": 0.9535,
-            "balanced_acc": 0.9105,
-            "mean_enc": 78.9801,
-            "mean_prose": 32.8209
+            "signed_auc": 0.8917,
+            "roc_auc": 0.8917,
+            "mean_enc": 59.0956,
+            "mean_prose": 32.9793
           },
           "D2_word_length": {
-            "signed_auc": 0.9862,
-            "roc_auc": 0.9862,
-            "balanced_acc": 0.983,
-            "mean_enc": 88.8568,
-            "mean_prose": 19.7893
+            "signed_auc": 0.989,
+            "roc_auc": 0.989,
+            "mean_enc": 74.5976,
+            "mean_prose": 18.1658
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
             "mean_enc": -0.0013,
-            "mean_prose": -0.4349
+            "mean_prose": -0.376
           },
           "D4_unigram_zipf": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 15.122,
-            "mean_prose": 9.3389
+            "mean_enc": 15.3371,
+            "mean_prose": 10.1982
           },
           "D5_char_bigram": {
-            "signed_auc": 1.0,
-            "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 3.809,
-            "mean_prose": 3.2705
+            "signed_auc": 0.9995,
+            "roc_auc": 0.9995,
+            "mean_enc": 3.7942,
+            "mean_prose": 3.3598
           },
-          "D6_word_bigram": {
+          "D6_ttr": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 16.6011,
-            "mean_prose": 8.3846
+            "mean_enc": 0.9839,
+            "mean_prose": 0.7237
+          },
+          "D7_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 16.823,
+            "mean_prose": 8.915
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9996
       },
       "nist_ff1_r256": {
         "mean_tokens": 60.0,
         "n_trials": 1000,
         "detectors": {
-          "D1_first_letter": {
-            "signed_auc": 0.6103,
-            "roc_auc": 0.6103,
-            "balanced_acc": 0.6715,
-            "mean_enc": 59.1184,
-            "mean_prose": 31.3335
-          },
-          "D2_word_length": {
-            "signed_auc": 0.952,
-            "roc_auc": 0.952,
-            "balanced_acc": 0.9225,
-            "mean_enc": 41.3212,
-            "mean_prose": 17.6533
-          },
-          "D3_stopword_ratio": {
+          "D0_oov_purity": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0651,
-            "mean_prose": -0.439
+            "mean_enc": 0.0,
+            "mean_prose": -0.1316
+          },
+          "D1_first_letter": {
+            "signed_auc": 0.2867,
+            "roc_auc": 0.7133,
+            "mean_enc": 21.4918,
+            "mean_prose": 31.3363
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9594,
+            "roc_auc": 0.9594,
+            "mean_enc": 39.9788,
+            "mean_prose": 17.1705
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 0.9998,
+            "roc_auc": 0.9998,
+            "mean_enc": -0.0661,
+            "mean_prose": -0.3794
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.9729,
-            "roc_auc": 0.9729,
-            "balanced_acc": 0.9565,
-            "mean_enc": 10.4892,
-            "mean_prose": 9.3342
+            "signed_auc": 0.8234,
+            "roc_auc": 0.8234,
+            "mean_enc": 10.7087,
+            "mean_prose": 10.1989
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9233,
-            "roc_auc": 0.9233,
-            "balanced_acc": 0.8675,
-            "mean_enc": 3.4422,
-            "mean_prose": 3.2699
+            "signed_auc": 0.7744,
+            "roc_auc": 0.7744,
+            "mean_enc": 3.4335,
+            "mean_prose": 3.3571
           },
-          "D6_word_bigram": {
-            "signed_auc": 0.9993,
-            "roc_auc": 0.9993,
-            "balanced_acc": 0.999,
-            "mean_enc": 11.3655,
-            "mean_prose": 8.4002
+          "D6_ttr": {
+            "signed_auc": 0.9838,
+            "roc_auc": 0.9838,
+            "mean_enc": 0.8934,
+            "mean_prose": 0.7437
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9983,
+            "roc_auc": 0.9983,
+            "mean_enc": 11.6561,
+            "mean_prose": 9.0032
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9977
       },
       "dm_huffman_14k": {
         "mean_tokens": 81.3,
         "n_trials": 1000,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.134
+          },
           "D1_first_letter": {
-            "signed_auc": 0.298,
-            "roc_auc": 0.702,
-            "balanced_acc": 0.655,
-            "mean_enc": 24.9781,
-            "mean_prose": 34.8625
+            "signed_auc": 0.2812,
+            "roc_auc": 0.7188,
+            "mean_enc": 23.6953,
+            "mean_prose": 34.3608
           },
           "D2_word_length": {
-            "signed_auc": 0.3986,
-            "roc_auc": 0.6014,
-            "balanced_acc": 0.5825,
-            "mean_enc": 15.5819,
-            "mean_prose": 20.8282
+            "signed_auc": 0.459,
+            "roc_auc": 0.541,
+            "mean_enc": 16.0065,
+            "mean_prose": 19.2122
           },
           "D3_stopword_ratio": {
-            "signed_auc": 0.5122,
-            "roc_auc": 0.5122,
-            "balanced_acc": 0.522,
-            "mean_enc": -0.435,
-            "mean_prose": -0.4375
+            "signed_auc": 0.2349,
+            "roc_auc": 0.7651,
+            "mean_enc": -0.4322,
+            "mean_prose": -0.3757
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.5157,
-            "roc_auc": 0.5157,
-            "balanced_acc": 0.525,
-            "mean_enc": 9.363,
-            "mean_prose": 9.3465
+            "signed_auc": 0.1921,
+            "roc_auc": 0.8079,
+            "mean_enc": 9.6206,
+            "mean_prose": 10.2094
           },
           "D5_char_bigram": {
-            "signed_auc": 0.478,
-            "roc_auc": 0.522,
-            "balanced_acc": 0.525,
-            "mean_enc": 3.2618,
-            "mean_prose": 3.271
+            "signed_auc": 0.2594,
+            "roc_auc": 0.7406,
+            "mean_enc": 3.2885,
+            "mean_prose": 3.3644
           },
-          "D6_word_bigram": {
-            "signed_auc": 0.977,
-            "roc_auc": 0.977,
-            "balanced_acc": 0.9275,
-            "mean_enc": 10.0673,
-            "mean_prose": 8.3921
+          "D6_ttr": {
+            "signed_auc": 0.6971,
+            "roc_auc": 0.6971,
+            "mean_enc": 0.7418,
+            "mean_prose": 0.6988
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9495,
+            "roc_auc": 0.9495,
+            "mean_enc": 10.4289,
+            "mean_prose": 8.9275
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9711
       },
       "dm_arith_14k": {
         "mean_tokens": 80.5,
         "n_trials": 1000,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1338
+          },
           "D1_first_letter": {
-            "signed_auc": 0.3095,
-            "roc_auc": 0.6905,
-            "balanced_acc": 0.654,
-            "mean_enc": 24.5403,
-            "mean_prose": 33.5894
+            "signed_auc": 0.2688,
+            "roc_auc": 0.7312,
+            "mean_enc": 23.4581,
+            "mean_prose": 34.3624
           },
           "D2_word_length": {
-            "signed_auc": 0.3647,
-            "roc_auc": 0.6353,
-            "balanced_acc": 0.6085,
-            "mean_enc": 16.1141,
-            "mean_prose": 19.2036
+            "signed_auc": 0.429,
+            "roc_auc": 0.571,
+            "mean_enc": 16.026,
+            "mean_prose": 19.2673
           },
           "D3_stopword_ratio": {
-            "signed_auc": 0.5666,
-            "roc_auc": 0.5666,
-            "balanced_acc": 0.555,
-            "mean_enc": -0.4222,
-            "mean_prose": -0.4362
+            "signed_auc": 0.2631,
+            "roc_auc": 0.7369,
+            "mean_enc": -0.4256,
+            "mean_prose": -0.3757
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.5711,
-            "roc_auc": 0.5711,
-            "balanced_acc": 0.573,
-            "mean_enc": 9.4526,
-            "mean_prose": 9.3396
+            "signed_auc": 0.2238,
+            "roc_auc": 0.7762,
+            "mean_enc": 9.7011,
+            "mean_prose": 10.2068
           },
           "D5_char_bigram": {
-            "signed_auc": 0.5623,
-            "roc_auc": 0.5623,
-            "balanced_acc": 0.5615,
-            "mean_enc": 3.2877,
-            "mean_prose": 3.2683
+            "signed_auc": 0.3121,
+            "roc_auc": 0.6879,
+            "mean_enc": 3.306,
+            "mean_prose": 3.3631
           },
-          "D6_word_bigram": {
-            "signed_auc": 0.9788,
-            "roc_auc": 0.9788,
-            "balanced_acc": 0.934,
-            "mean_enc": 10.1591,
-            "mean_prose": 8.4043
+          "D6_ttr": {
+            "signed_auc": 0.7388,
+            "roc_auc": 0.7388,
+            "mean_enc": 0.7525,
+            "mean_prose": 0.6993
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9592,
+            "roc_auc": 0.9592,
+            "mean_enc": 10.5034,
+            "mean_prose": 8.924
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9703
+      },
+      "dm_arith_B64_padded": {
+        "mean_tokens": 84.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1333
+          },
+          "D1_first_letter": {
+            "signed_auc": 0.2622,
+            "roc_auc": 0.7378,
+            "mean_enc": 23.4029,
+            "mean_prose": 34.8311
+          },
+          "D2_word_length": {
+            "signed_auc": 0.4139,
+            "roc_auc": 0.5861,
+            "mean_enc": 15.8285,
+            "mean_prose": 19.3394
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 0.2622,
+            "roc_auc": 0.7378,
+            "mean_enc": -0.4251,
+            "mean_prose": -0.3761
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.2151,
+            "roc_auc": 0.7849,
+            "mean_enc": 9.6919,
+            "mean_prose": 10.2149
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.3023,
+            "roc_auc": 0.6977,
+            "mean_enc": 3.3071,
+            "mean_prose": 3.3663
+          },
+          "D6_ttr": {
+            "signed_auc": 0.7486,
+            "roc_auc": 0.7486,
+            "mean_enc": 0.7484,
+            "mean_prose": 0.6948
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9594,
+            "roc_auc": 0.9594,
+            "mean_enc": 10.4942,
+            "mean_prose": 8.9383
+          }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9767
       }
     },
     "flow_m200": {
       "std_base256_naive_ac": {
         "mean_tokens": 232.0,
-        "n_trials": 1000,
+        "n_trials": 750,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1313
+          },
           "D1_first_letter": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 1271.8313,
-            "mean_prose": 48.5551
+            "mean_enc": 1301.4302,
+            "mean_prose": 48.6467
           },
           "D2_word_length": {
-            "signed_auc": 0.998,
-            "roc_auc": 0.998,
-            "balanced_acc": 0.9985,
-            "mean_enc": 338.6704,
-            "mean_prose": 26.4434
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 279.1048,
+            "mean_prose": 25.7711
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
             "mean_enc": 0.0,
-            "mean_prose": -0.4353
+            "mean_prose": -0.3785
           },
           "D4_unigram_zipf": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 15.0862,
-            "mean_prose": 9.345
+            "mean_enc": 15.3124,
+            "mean_prose": 10.2305
           },
           "D5_char_bigram": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 3.7044,
-            "mean_prose": 3.2662
+            "mean_enc": 3.7005,
+            "mean_prose": 3.3563
           },
-          "D6_word_bigram": {
+          "D6_ttr": {
+            "signed_auc": 0.9809,
+            "roc_auc": 0.9809,
+            "mean_enc": 0.6577,
+            "mean_prose": 0.5583
+          },
+          "D7_word_bigram": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 16.5604,
-            "mean_prose": 8.3858
+            "mean_enc": 16.7895,
+            "mean_prose": 9.0576
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 1.0
       },
       "std_base256_balanced": {
         "mean_tokens": 232.0,
-        "n_trials": 1000,
+        "n_trials": 750,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1313
+          },
           "D1_first_letter": {
-            "signed_auc": 0.688,
-            "roc_auc": 0.688,
-            "balanced_acc": 0.6805,
-            "mean_enc": 82.9473,
-            "mean_prose": 47.695
+            "signed_auc": 0.1083,
+            "roc_auc": 0.8917,
+            "mean_enc": 24.6504,
+            "mean_prose": 48.6467
           },
           "D2_word_length": {
-            "signed_auc": 0.9926,
-            "roc_auc": 0.9926,
-            "balanced_acc": 0.993,
-            "mean_enc": 130.078,
-            "mean_prose": 27.3199
+            "signed_auc": 0.9927,
+            "roc_auc": 0.9927,
+            "mean_enc": 127.9435,
+            "mean_prose": 25.7711
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0656,
-            "mean_prose": -0.437
+            "mean_enc": -0.0667,
+            "mean_prose": -0.3785
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.9951,
-            "roc_auc": 0.9951,
-            "balanced_acc": 0.9945,
-            "mean_enc": 10.4836,
-            "mean_prose": 9.3156
+            "signed_auc": 0.9081,
+            "roc_auc": 0.9081,
+            "mean_enc": 10.7118,
+            "mean_prose": 10.2305
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9858,
-            "roc_auc": 0.9858,
-            "balanced_acc": 0.9625,
-            "mean_enc": 3.4411,
-            "mean_prose": 3.2625
+            "signed_auc": 0.8635,
+            "roc_auc": 0.8635,
+            "mean_enc": 3.4329,
+            "mean_prose": 3.3563
           },
-          "D6_word_bigram": {
+          "D6_ttr": {
+            "signed_auc": 0.9803,
+            "roc_auc": 0.9803,
+            "mean_enc": 0.658,
+            "mean_prose": 0.5583
+          },
+          "D7_word_bigram": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 11.3597,
-            "mean_prose": 8.3633
+            "mean_enc": 11.6677,
+            "mean_prose": 9.0576
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 1.0
       },
       "bitpack_base256": {
         "mean_tokens": 143.0,
-        "n_trials": 1000,
+        "n_trials": 750,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1324
+          },
           "D1_first_letter": {
-            "signed_auc": 0.6719,
-            "roc_auc": 0.6719,
-            "balanced_acc": 0.6565,
-            "mean_enc": 69.1509,
-            "mean_prose": 40.9615
+            "signed_auc": 0.1414,
+            "roc_auc": 0.8586,
+            "mean_enc": 22.7568,
+            "mean_prose": 41.1217
           },
           "D2_word_length": {
-            "signed_auc": 0.9886,
-            "roc_auc": 0.9886,
-            "balanced_acc": 0.983,
-            "mean_enc": 83.5372,
-            "mean_prose": 22.3211
+            "signed_auc": 0.9822,
+            "roc_auc": 0.9822,
+            "mean_enc": 82.0652,
+            "mean_prose": 22.223
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0657,
-            "mean_prose": -0.4366
+            "mean_enc": -0.0674,
+            "mean_prose": -0.3789
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.992,
-            "roc_auc": 0.992,
-            "balanced_acc": 0.9885,
-            "mean_enc": 10.4805,
-            "mean_prose": 9.3397
+            "signed_auc": 0.8999,
+            "roc_auc": 0.8999,
+            "mean_enc": 10.7094,
+            "mean_prose": 10.2005
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9717,
-            "roc_auc": 0.9717,
-            "balanced_acc": 0.9375,
-            "mean_enc": 3.4405,
-            "mean_prose": 3.2667
+            "signed_auc": 0.8378,
+            "roc_auc": 0.8378,
+            "mean_enc": 3.4356,
+            "mean_prose": 3.3594
           },
-          "D6_word_bigram": {
-            "signed_auc": 1.0,
-            "roc_auc": 1.0,
-            "balanced_acc": 0.9995,
-            "mean_enc": 11.3545,
-            "mean_prose": 8.4056
+          "D6_ttr": {
+            "signed_auc": 0.9973,
+            "roc_auc": 0.9973,
+            "mean_enc": 0.7687,
+            "mean_prose": 0.6192
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.999,
+            "roc_auc": 0.999,
+            "mean_enc": 11.667,
+            "mean_prose": 8.9517
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.999
       },
       "bip39_n2048": {
         "mean_tokens": 171.0,
-        "n_trials": 1000,
+        "n_trials": 750,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": -0.0055,
+            "mean_prose": -0.1299
+          },
           "D1_first_letter": {
-            "signed_auc": 0.9815,
-            "roc_auc": 0.9815,
-            "balanced_acc": 0.9635,
-            "mean_enc": 134.3264,
-            "mean_prose": 44.2261
+            "signed_auc": 0.9627,
+            "roc_auc": 0.9627,
+            "mean_enc": 97.7619,
+            "mean_prose": 42.2129
           },
           "D2_word_length": {
-            "signed_auc": 0.9977,
-            "roc_auc": 0.9977,
-            "balanced_acc": 0.9985,
-            "mean_enc": 208.7578,
-            "mean_prose": 23.9662
+            "signed_auc": 0.9962,
+            "roc_auc": 0.9962,
+            "mean_enc": 174.5479,
+            "mean_prose": 23.1456
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0014,
-            "mean_prose": -0.4353
+            "mean_enc": -0.0015,
+            "mean_prose": -0.3788
           },
           "D4_unigram_zipf": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 15.1195,
-            "mean_prose": 9.3588
+            "mean_enc": 15.3504,
+            "mean_prose": 10.2328
           },
           "D5_char_bigram": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 3.8092,
-            "mean_prose": 3.2685
+            "mean_enc": 3.7925,
+            "mean_prose": 3.3597
           },
-          "D6_word_bigram": {
+          "D6_ttr": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 16.5988,
-            "mean_prose": 8.438
+            "mean_enc": 0.9595,
+            "mean_prose": 0.6003
+          },
+          "D7_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 16.8298,
+            "mean_prose": 9.042
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 1.0
       },
       "nist_ff1_r256": {
         "mean_tokens": 200.0,
         "n_trials": 200,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.133
+          },
           "D1_first_letter": {
-            "signed_auc": 0.6717,
-            "roc_auc": 0.6717,
-            "balanced_acc": 0.6525,
-            "mean_enc": 81.7757,
-            "mean_prose": 43.582
+            "signed_auc": 0.1153,
+            "roc_auc": 0.8847,
+            "mean_enc": 23.5889,
+            "mean_prose": 45.5752
           },
           "D2_word_length": {
-            "signed_auc": 0.9754,
-            "roc_auc": 0.9754,
-            "balanced_acc": 0.98,
-            "mean_enc": 113.5847,
-            "mean_prose": 28.1127
+            "signed_auc": 0.9852,
+            "roc_auc": 0.9852,
+            "mean_enc": 112.5016,
+            "mean_prose": 24.1334
           },
           "D3_stopword_ratio": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": -0.0663,
-            "mean_prose": -0.4327
+            "mean_enc": -0.0669,
+            "mean_prose": -0.376
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.977,
-            "roc_auc": 0.977,
-            "balanced_acc": 0.985,
-            "mean_enc": 10.4884,
-            "mean_prose": 9.3903
+            "signed_auc": 0.906,
+            "roc_auc": 0.906,
+            "mean_enc": 10.7109,
+            "mean_prose": 10.1999
           },
           "D5_char_bigram": {
-            "signed_auc": 0.9512,
-            "roc_auc": 0.9512,
-            "balanced_acc": 0.945,
-            "mean_enc": 3.4418,
-            "mean_prose": 3.2735
+            "signed_auc": 0.876,
+            "roc_auc": 0.876,
+            "mean_enc": 3.4333,
+            "mean_prose": 3.3563
           },
-          "D6_word_bigram": {
+          "D6_ttr": {
+            "signed_auc": 0.9918,
+            "roc_auc": 0.9918,
+            "mean_enc": 0.6978,
+            "mean_prose": 0.5788
+          },
+          "D7_word_bigram": {
             "signed_auc": 1.0,
             "roc_auc": 1.0,
-            "balanced_acc": 1.0,
-            "mean_enc": 11.3633,
-            "mean_prose": 8.4383
+            "mean_enc": 11.6675,
+            "mean_prose": 9.0063
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 1.0
       },
       "dm_huffman_14k": {
-        "mean_tokens": 201.5,
-        "n_trials": 1000,
+        "mean_tokens": 201.4,
+        "n_trials": 750,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1293
+          },
           "D1_first_letter": {
-            "signed_auc": 0.1647,
-            "roc_auc": 0.8353,
-            "balanced_acc": 0.7575,
-            "mean_enc": 25.8871,
-            "mean_prose": 45.6346
+            "signed_auc": 0.1828,
+            "roc_auc": 0.8172,
+            "mean_enc": 27.1954,
+            "mean_prose": 45.4793
           },
           "D2_word_length": {
-            "signed_auc": 0.3049,
-            "roc_auc": 0.6951,
-            "balanced_acc": 0.6445,
-            "mean_enc": 18.3423,
-            "mean_prose": 24.5834
+            "signed_auc": 0.4298,
+            "roc_auc": 0.5702,
+            "mean_enc": 19.8142,
+            "mean_prose": 24.2092
           },
           "D3_stopword_ratio": {
-            "signed_auc": 0.5215,
-            "roc_auc": 0.5215,
-            "balanced_acc": 0.5285,
+            "signed_auc": 0.1681,
+            "roc_auc": 0.8319,
             "mean_enc": -0.4327,
-            "mean_prose": -0.4347
+            "mean_prose": -0.3798
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.4915,
-            "roc_auc": 0.5085,
-            "balanced_acc": 0.534,
-            "mean_enc": 9.3567,
-            "mean_prose": 9.3715
+            "signed_auc": 0.1011,
+            "roc_auc": 0.8989,
+            "mean_enc": 9.6109,
+            "mean_prose": 10.2171
           },
           "D5_char_bigram": {
-            "signed_auc": 0.4623,
-            "roc_auc": 0.5377,
-            "balanced_acc": 0.55,
-            "mean_enc": 3.2618,
-            "mean_prose": 3.2724
+            "signed_auc": 0.209,
+            "roc_auc": 0.791,
+            "mean_enc": 3.2871,
+            "mean_prose": 3.3543
           },
-          "D6_word_bigram": {
-            "signed_auc": 0.9954,
-            "roc_auc": 0.9954,
-            "balanced_acc": 0.972,
-            "mean_enc": 10.0675,
-            "mean_prose": 8.4399
+          "D6_ttr": {
+            "signed_auc": 0.8994,
+            "roc_auc": 0.8994,
+            "mean_enc": 0.6535,
+            "mean_prose": 0.5775
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9777,
+            "roc_auc": 0.9777,
+            "mean_enc": 10.4122,
+            "mean_prose": 9.0442
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 0.9999
       },
       "dm_arith_14k": {
-        "mean_tokens": 198.9,
-        "n_trials": 1000,
+        "mean_tokens": 198.6,
+        "n_trials": 750,
         "detectors": {
+          "D0_oov_purity": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.1294
+          },
           "D1_first_letter": {
-            "signed_auc": 0.1545,
-            "roc_auc": 0.8455,
-            "balanced_acc": 0.765,
-            "mean_enc": 24.979,
-            "mean_prose": 46.745
+            "signed_auc": 0.1429,
+            "roc_auc": 0.8571,
+            "mean_enc": 24.9771,
+            "mean_prose": 45.2297
           },
           "D2_word_length": {
-            "signed_auc": 0.2541,
-            "roc_auc": 0.7459,
-            "balanced_acc": 0.6935,
-            "mean_enc": 20.7096,
-            "mean_prose": 26.0391
+            "signed_auc": 0.3858,
+            "roc_auc": 0.6142,
+            "mean_enc": 18.7045,
+            "mean_prose": 23.8455
           },
           "D3_stopword_ratio": {
-            "signed_auc": 0.5886,
-            "roc_auc": 0.5886,
-            "balanced_acc": 0.587,
-            "mean_enc": -0.4242,
-            "mean_prose": -0.4361
+            "signed_auc": 0.2096,
+            "roc_auc": 0.7904,
+            "mean_enc": -0.4225,
+            "mean_prose": -0.3796
           },
           "D4_unigram_zipf": {
-            "signed_auc": 0.6115,
-            "roc_auc": 0.6115,
-            "balanced_acc": 0.601,
-            "mean_enc": 9.4595,
-            "mean_prose": 9.3348
+            "signed_auc": 0.1347,
+            "roc_auc": 0.8653,
+            "mean_enc": 9.7146,
+            "mean_prose": 10.2203
           },
           "D5_char_bigram": {
-            "signed_auc": 0.5868,
-            "roc_auc": 0.5868,
-            "balanced_acc": 0.5845,
-            "mean_enc": 3.2864,
-            "mean_prose": 3.2693
+            "signed_auc": 0.2929,
+            "roc_auc": 0.7071,
+            "mean_enc": 3.309,
+            "mean_prose": 3.3548
           },
-          "D6_word_bigram": {
-            "signed_auc": 0.9984,
-            "roc_auc": 0.9984,
-            "balanced_acc": 0.987,
-            "mean_enc": 10.1715,
-            "mean_prose": 8.3731
+          "D6_ttr": {
+            "signed_auc": 0.9297,
+            "roc_auc": 0.9297,
+            "mean_enc": 0.6633,
+            "mean_prose": 0.5794
+          },
+          "D7_word_bigram": {
+            "signed_auc": 0.9872,
+            "roc_auc": 0.9872,
+            "mean_enc": 10.5237,
+            "mean_prose": 9.0467
           }
-        }
+        },
+        "joint_D1_to_D6_5fold_auc": 1.0
+      }
+    }
+  },
+  "indict_support_control_m60": {
+    "dm_huffman_14k": {
+      "D0_oov_purity": {
+        "signed_auc": 0.5,
+        "roc_auc": 0.5,
+        "mean_enc": 0.0,
+        "mean_prose": 0.0
+      },
+      "D1_first_letter": {
+        "signed_auc": 0.2877,
+        "roc_auc": 0.7123,
+        "mean_enc": 23.6953,
+        "mean_prose": 32.7623
+      },
+      "D2_word_length": {
+        "signed_auc": 0.4153,
+        "roc_auc": 0.5847,
+        "mean_enc": 16.0065,
+        "mean_prose": 18.9239
+      },
+      "D3_stopword_ratio": {
+        "signed_auc": 0.5144,
+        "roc_auc": 0.5144,
+        "mean_enc": -0.4322,
+        "mean_prose": -0.4358
+      },
+      "D4_unigram_zipf": {
+        "signed_auc": 0.5376,
+        "roc_auc": 0.5376,
+        "mean_enc": 9.6206,
+        "mean_prose": 9.5567
+      },
+      "D5_char_bigram": {
+        "signed_auc": 0.4926,
+        "roc_auc": 0.5074,
+        "mean_enc": 3.2885,
+        "mean_prose": 3.291
+      },
+      "D6_ttr": {
+        "signed_auc": 0.8674,
+        "roc_auc": 0.8674,
+        "mean_enc": 0.7418,
+        "mean_prose": 0.6526
+      },
+      "D7_word_bigram": {
+        "signed_auc": 0.9859,
+        "roc_auc": 0.9859,
+        "mean_enc": 10.4289,
+        "mean_prose": 8.557
+      }
+    },
+    "dm_arith_14k": {
+      "D0_oov_purity": {
+        "signed_auc": 0.5,
+        "roc_auc": 0.5,
+        "mean_enc": 0.0,
+        "mean_prose": 0.0
+      },
+      "D1_first_letter": {
+        "signed_auc": 0.2711,
+        "roc_auc": 0.7289,
+        "mean_enc": 23.4581,
+        "mean_prose": 32.8936
+      },
+      "D2_word_length": {
+        "signed_auc": 0.3816,
+        "roc_auc": 0.6184,
+        "mean_enc": 16.026,
+        "mean_prose": 19.0478
+      },
+      "D3_stopword_ratio": {
+        "signed_auc": 0.555,
+        "roc_auc": 0.555,
+        "mean_enc": -0.4256,
+        "mean_prose": -0.4356
+      },
+      "D4_unigram_zipf": {
+        "signed_auc": 0.5916,
+        "roc_auc": 0.5916,
+        "mean_enc": 9.7011,
+        "mean_prose": 9.5597
+      },
+      "D5_char_bigram": {
+        "signed_auc": 0.5536,
+        "roc_auc": 0.5536,
+        "mean_enc": 3.306,
+        "mean_prose": 3.2916
+      },
+      "D6_ttr": {
+        "signed_auc": 0.897,
+        "roc_auc": 0.897,
+        "mean_enc": 0.7525,
+        "mean_prose": 0.653
+      },
+      "D7_word_bigram": {
+        "signed_auc": 0.9889,
+        "roc_auc": 0.9889,
+        "mean_enc": 10.5034,
+        "mean_prose": 8.562
       }
     }
   }

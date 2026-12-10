@@ -24,6 +24,10 @@
           "900001": 504
         },
         "suricata_udp_alert_pct": 50.4,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -51,6 +55,10 @@
           "900002": 912
         },
         "suricata_udp_alert_pct": 91.2,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 65.4,
         "ndpi_udp_risk_stats": {
           "Susp Entropy": 654,
@@ -77,6 +85,10 @@
           "900003": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 56.2,
         "ndpi_udp_risk_stats": {
           "Susp Entropy": 562,
@@ -103,6 +115,11 @@
           "900003": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Known Proto on Non Std Port": 5,
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -128,6 +145,10 @@
           "900003": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -152,14 +173,18 @@
           "900001": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "utf8_base256": {
-        "mean_bytes": 493.7,
-        "mean_entropy": 4.1213,
+        "mean_bytes": 495.3,
+        "mean_entropy": 4.1097,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -174,14 +199,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "mod_z256_balanced": {
-        "mean_bytes": 207.6,
-        "mean_entropy": 4.0781,
+        "mean_bytes": 208.3,
+        "mean_entropy": 4.0706,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -196,14 +225,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "std_base256_naive_ac": {
-        "mean_bytes": 245.5,
-        "mean_entropy": 4.0045,
+        "mean_bytes": 245.4,
+        "mean_entropy": 4.0011,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -218,14 +251,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "std_base256_balanced": {
-        "mean_bytes": 232.8,
-        "mean_entropy": 4.0853,
+        "mean_bytes": 232.9,
+        "mean_entropy": 4.0746,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -240,14 +277,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "std_base256_B64_padded": {
-        "mean_bytes": 588.1,
-        "mean_entropy": 4.1252,
+        "mean_bytes": 591.5,
+        "mean_entropy": 4.1126,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -262,14 +303,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "bitpack_base256": {
-        "mean_bytes": 232.3,
-        "mean_entropy": 4.0855,
+        "mean_bytes": 232.4,
+        "mean_entropy": 4.0772,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -284,14 +329,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "bip39_n2048": {
-        "mean_bytes": 190.9,
-        "mean_entropy": 4.1344,
+        "mean_bytes": 191.0,
+        "mean_entropy": 4.1357,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -300,20 +349,24 @@
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
         "f3_watchlist_pct": 0.0,
-        "f4_strict_dict_pct": 16.4,
+        "f4_strict_dict_pct": 17.7,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "dm_huffman_14k": {
-        "mean_bytes": 188.4,
-        "mean_entropy": 3.984,
+        "mean_bytes": 188.5,
+        "mean_entropy": 3.9853,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -329,37 +382,19 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000,
+          "Clear-Text Credentials": 1
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "dm_arith_14k": {
-        "mean_bytes": 187.6,
-        "mean_entropy": 3.9955,
-        "udp_mtu_ok_pct": 100.0,
-        "gfw_block_pct": 0.0,
-        "gfw_reasons": {
-          "Ex2": 999,
-          "Ex1": 1
-        },
-        "f1_entropy_pct": 0.0,
-        "f2_nonprint_pct": 0.0,
-        "f3_watchlist_pct": 0.0,
-        "f4_strict_dict_pct": 0.0,
-        "f4_80pct_dict_pct": 0.0,
-        "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
-        "ndpi_udp_susp_entropy_pct": 0.0,
-        "ndpi_udp_risk_stats": {
-          "Unidirectional Traffic": 1000
-        }
-      },
-      "dm_arith_B64_padded": {
-        "mean_bytes": 455.1,
-        "mean_entropy": 4.0424,
+        "mean_bytes": 187.2,
+        "mean_entropy": 3.9965,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -374,19 +409,23 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000,
+          "Clear-Text Credentials": 1
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
-      "nist_ff1_r256": {
-        "mean_bytes": 36.0,
-        "mean_entropy": 3.7428,
+      "dm_arith_B64_padded": {
+        "mean_bytes": 455.2,
+        "mean_entropy": 4.0445,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
-          "Ex2": 995,
-          "Ex1": 5
+          "Ex2": 1000
         },
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
@@ -397,6 +436,37 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "nist_ff1_r256": {
+        "mean_bytes": 36.2,
+        "mean_entropy": 3.7373,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 996,
+          "Ex1": 4
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -420,6 +490,11 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000,
+          "Clear-Text Credentials": 2
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -446,6 +521,10 @@
           "900001": 998
         },
         "suricata_udp_alert_pct": 99.8,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -472,6 +551,10 @@
           "900002": 999
         },
         "suricata_udp_alert_pct": 99.9,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 99.8,
         "ndpi_udp_risk_stats": {
           "Susp Entropy": 998,
@@ -497,6 +580,11 @@
           "900003": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Known Proto on Non Std Port": 1,
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 100.0,
         "ndpi_udp_risk_stats": {
           "Susp Entropy": 1000,
@@ -523,6 +611,10 @@
           "900003": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 5.5,
         "ndpi_udp_risk_stats": {
           "Susp Entropy": 55,
@@ -549,6 +641,10 @@
           "900003": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -573,14 +669,18 @@
           "900001": 1000
         },
         "suricata_udp_alert_pct": 100.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "utf8_base256": {
-        "mean_bytes": 3445.4,
-        "mean_entropy": 4.1479,
+        "mean_bytes": 3460.0,
+        "mean_entropy": 4.1349,
         "udp_mtu_ok_pct": 0.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -595,14 +695,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "mod_z256_balanced": {
-        "mean_bytes": 538.6,
-        "mean_entropy": 4.1205,
+        "mean_bytes": 540.7,
+        "mean_entropy": 4.1116,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -617,14 +721,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "std_base256_naive_ac": {
-        "mean_bytes": 595.8,
-        "mean_entropy": 4.0398,
+        "mean_bytes": 595.5,
+        "mean_entropy": 4.0403,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -639,14 +747,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "std_base256_balanced": {
-        "mean_bytes": 564.3,
-        "mean_entropy": 4.1254,
+        "mean_bytes": 566.3,
+        "mean_entropy": 4.1127,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -661,14 +773,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "std_base256_B64_padded": {
-        "mean_bytes": 589.1,
-        "mean_entropy": 4.1255,
+        "mean_bytes": 591.6,
+        "mean_entropy": 4.1154,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -683,14 +799,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "bitpack_base256": {
-        "mean_bytes": 410.9,
-        "mean_entropy": 4.1152,
+        "mean_bytes": 411.8,
+        "mean_entropy": 4.1052,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -705,14 +825,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "bip39_n2048": {
-        "mean_bytes": 441.2,
-        "mean_entropy": 4.1834,
+        "mean_bytes": 440.6,
+        "mean_entropy": 4.1821,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -721,20 +845,24 @@
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
         "f3_watchlist_pct": 0.0,
-        "f4_strict_dict_pct": 36.4,
+        "f4_strict_dict_pct": 35.7,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "dm_huffman_14k": {
-        "mean_bytes": 440.6,
-        "mean_entropy": 4.0293,
+        "mean_bytes": 440.4,
+        "mean_entropy": 4.0272,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -749,14 +877,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "dm_arith_14k": {
-        "mean_bytes": 435.9,
-        "mean_entropy": 4.0433,
+        "mean_bytes": 436.1,
+        "mean_entropy": 4.0429,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -771,14 +903,18 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "dm_arith_B64_padded": {
-        "mean_bytes": 454.6,
-        "mean_entropy": 4.0443,
+        "mean_bytes": 455.4,
+        "mean_entropy": 4.0435,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -793,14 +929,19 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000,
+          "Clear-Text Credentials": 1
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
         }
       },
       "nist_ff1_r256": {
-        "mean_bytes": 368.3,
-        "mean_entropy": 4.1097,
+        "mean_bytes": 369.5,
+        "mean_entropy": 4.1008,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -815,6 +956,10 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
@@ -837,6 +982,11 @@
         "suricata_tcp_alert_pct": 0.0,
         "suricata_tcp_sids": {},
         "suricata_udp_alert_pct": 0.0,
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {
+          "Malicious Fingerprint": 1000,
+          "Clear-Text Credentials": 2
+        },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
           "Unidirectional Traffic": 1000
