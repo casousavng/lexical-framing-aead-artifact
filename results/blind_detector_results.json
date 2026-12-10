@@ -1,0 +1,682 @@
+{
+  "n_trials": 1000,
+  "held_out_test_tokens": 156160,
+  "experiments": {
+    "packet_m60": {
+      "std_base256_naive_ac": {
+        "mean_tokens": 92.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 510.552,
+            "mean_prose": 35.3735
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9871,
+            "roc_auc": 0.9871,
+            "balanced_acc": 0.989,
+            "mean_enc": 138.9301,
+            "mean_prose": 21.1928
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.4355
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 15.075,
+            "mean_prose": 9.3465
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9999,
+            "roc_auc": 0.9999,
+            "balanced_acc": 0.9985,
+            "mean_enc": 3.7076,
+            "mean_prose": 3.2691
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 16.5488,
+            "mean_prose": 8.3748
+          }
+        }
+      },
+      "std_base256_balanced": {
+        "mean_tokens": 92.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.6756,
+            "roc_auc": 0.6756,
+            "balanced_acc": 0.712,
+            "mean_enc": 65.9806,
+            "mean_prose": 34.0155
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9728,
+            "roc_auc": 0.9728,
+            "balanced_acc": 0.9605,
+            "mean_enc": 57.6028,
+            "mean_prose": 19.9059
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0661,
+            "mean_prose": -0.438
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.99,
+            "roc_auc": 0.99,
+            "balanced_acc": 0.973,
+            "mean_enc": 10.4812,
+            "mean_prose": 9.3288
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9598,
+            "roc_auc": 0.9598,
+            "balanced_acc": 0.9115,
+            "mean_enc": 3.4446,
+            "mean_prose": 3.2693
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 11.3573,
+            "mean_prose": 8.3711
+          }
+        }
+      },
+      "bitpack_base256": {
+        "mean_tokens": 67.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.6266,
+            "roc_auc": 0.6266,
+            "balanced_acc": 0.6645,
+            "mean_enc": 57.4761,
+            "mean_prose": 32.306
+          },
+          "D2_word_length": {
+            "signed_auc": 0.948,
+            "roc_auc": 0.948,
+            "balanced_acc": 0.927,
+            "mean_enc": 45.0131,
+            "mean_prose": 19.2337
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0671,
+            "mean_prose": -0.4369
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.9803,
+            "roc_auc": 0.9803,
+            "balanced_acc": 0.9635,
+            "mean_enc": 10.4796,
+            "mean_prose": 9.3375
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9368,
+            "roc_auc": 0.9368,
+            "balanced_acc": 0.8795,
+            "mean_enc": 3.4454,
+            "mean_prose": 3.2688
+          },
+          "D6_word_bigram": {
+            "signed_auc": 0.9998,
+            "roc_auc": 0.9998,
+            "balanced_acc": 0.9995,
+            "mean_enc": 11.3525,
+            "mean_prose": 8.3823
+          }
+        }
+      },
+      "bip39_n2048": {
+        "mean_tokens": 69.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.9535,
+            "roc_auc": 0.9535,
+            "balanced_acc": 0.9105,
+            "mean_enc": 78.9801,
+            "mean_prose": 32.8209
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9862,
+            "roc_auc": 0.9862,
+            "balanced_acc": 0.983,
+            "mean_enc": 88.8568,
+            "mean_prose": 19.7893
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0013,
+            "mean_prose": -0.4349
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 15.122,
+            "mean_prose": 9.3389
+          },
+          "D5_char_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 3.809,
+            "mean_prose": 3.2705
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 16.6011,
+            "mean_prose": 8.3846
+          }
+        }
+      },
+      "nist_ff1_r256": {
+        "mean_tokens": 60.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.6103,
+            "roc_auc": 0.6103,
+            "balanced_acc": 0.6715,
+            "mean_enc": 59.1184,
+            "mean_prose": 31.3335
+          },
+          "D2_word_length": {
+            "signed_auc": 0.952,
+            "roc_auc": 0.952,
+            "balanced_acc": 0.9225,
+            "mean_enc": 41.3212,
+            "mean_prose": 17.6533
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0651,
+            "mean_prose": -0.439
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.9729,
+            "roc_auc": 0.9729,
+            "balanced_acc": 0.9565,
+            "mean_enc": 10.4892,
+            "mean_prose": 9.3342
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9233,
+            "roc_auc": 0.9233,
+            "balanced_acc": 0.8675,
+            "mean_enc": 3.4422,
+            "mean_prose": 3.2699
+          },
+          "D6_word_bigram": {
+            "signed_auc": 0.9993,
+            "roc_auc": 0.9993,
+            "balanced_acc": 0.999,
+            "mean_enc": 11.3655,
+            "mean_prose": 8.4002
+          }
+        }
+      },
+      "dm_huffman_14k": {
+        "mean_tokens": 81.3,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.298,
+            "roc_auc": 0.702,
+            "balanced_acc": 0.655,
+            "mean_enc": 24.9781,
+            "mean_prose": 34.8625
+          },
+          "D2_word_length": {
+            "signed_auc": 0.3986,
+            "roc_auc": 0.6014,
+            "balanced_acc": 0.5825,
+            "mean_enc": 15.5819,
+            "mean_prose": 20.8282
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 0.5122,
+            "roc_auc": 0.5122,
+            "balanced_acc": 0.522,
+            "mean_enc": -0.435,
+            "mean_prose": -0.4375
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.5157,
+            "roc_auc": 0.5157,
+            "balanced_acc": 0.525,
+            "mean_enc": 9.363,
+            "mean_prose": 9.3465
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.478,
+            "roc_auc": 0.522,
+            "balanced_acc": 0.525,
+            "mean_enc": 3.2618,
+            "mean_prose": 3.271
+          },
+          "D6_word_bigram": {
+            "signed_auc": 0.977,
+            "roc_auc": 0.977,
+            "balanced_acc": 0.9275,
+            "mean_enc": 10.0673,
+            "mean_prose": 8.3921
+          }
+        }
+      },
+      "dm_arith_14k": {
+        "mean_tokens": 80.5,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.3095,
+            "roc_auc": 0.6905,
+            "balanced_acc": 0.654,
+            "mean_enc": 24.5403,
+            "mean_prose": 33.5894
+          },
+          "D2_word_length": {
+            "signed_auc": 0.3647,
+            "roc_auc": 0.6353,
+            "balanced_acc": 0.6085,
+            "mean_enc": 16.1141,
+            "mean_prose": 19.2036
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 0.5666,
+            "roc_auc": 0.5666,
+            "balanced_acc": 0.555,
+            "mean_enc": -0.4222,
+            "mean_prose": -0.4362
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.5711,
+            "roc_auc": 0.5711,
+            "balanced_acc": 0.573,
+            "mean_enc": 9.4526,
+            "mean_prose": 9.3396
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.5623,
+            "roc_auc": 0.5623,
+            "balanced_acc": 0.5615,
+            "mean_enc": 3.2877,
+            "mean_prose": 3.2683
+          },
+          "D6_word_bigram": {
+            "signed_auc": 0.9788,
+            "roc_auc": 0.9788,
+            "balanced_acc": 0.934,
+            "mean_enc": 10.1591,
+            "mean_prose": 8.4043
+          }
+        }
+      }
+    },
+    "flow_m200": {
+      "std_base256_naive_ac": {
+        "mean_tokens": 232.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 1271.8313,
+            "mean_prose": 48.5551
+          },
+          "D2_word_length": {
+            "signed_auc": 0.998,
+            "roc_auc": 0.998,
+            "balanced_acc": 0.9985,
+            "mean_enc": 338.6704,
+            "mean_prose": 26.4434
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 0.0,
+            "mean_prose": -0.4353
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 15.0862,
+            "mean_prose": 9.345
+          },
+          "D5_char_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 3.7044,
+            "mean_prose": 3.2662
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 16.5604,
+            "mean_prose": 8.3858
+          }
+        }
+      },
+      "std_base256_balanced": {
+        "mean_tokens": 232.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.688,
+            "roc_auc": 0.688,
+            "balanced_acc": 0.6805,
+            "mean_enc": 82.9473,
+            "mean_prose": 47.695
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9926,
+            "roc_auc": 0.9926,
+            "balanced_acc": 0.993,
+            "mean_enc": 130.078,
+            "mean_prose": 27.3199
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0656,
+            "mean_prose": -0.437
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.9951,
+            "roc_auc": 0.9951,
+            "balanced_acc": 0.9945,
+            "mean_enc": 10.4836,
+            "mean_prose": 9.3156
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9858,
+            "roc_auc": 0.9858,
+            "balanced_acc": 0.9625,
+            "mean_enc": 3.4411,
+            "mean_prose": 3.2625
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 11.3597,
+            "mean_prose": 8.3633
+          }
+        }
+      },
+      "bitpack_base256": {
+        "mean_tokens": 143.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.6719,
+            "roc_auc": 0.6719,
+            "balanced_acc": 0.6565,
+            "mean_enc": 69.1509,
+            "mean_prose": 40.9615
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9886,
+            "roc_auc": 0.9886,
+            "balanced_acc": 0.983,
+            "mean_enc": 83.5372,
+            "mean_prose": 22.3211
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0657,
+            "mean_prose": -0.4366
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.992,
+            "roc_auc": 0.992,
+            "balanced_acc": 0.9885,
+            "mean_enc": 10.4805,
+            "mean_prose": 9.3397
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9717,
+            "roc_auc": 0.9717,
+            "balanced_acc": 0.9375,
+            "mean_enc": 3.4405,
+            "mean_prose": 3.2667
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 0.9995,
+            "mean_enc": 11.3545,
+            "mean_prose": 8.4056
+          }
+        }
+      },
+      "bip39_n2048": {
+        "mean_tokens": 171.0,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.9815,
+            "roc_auc": 0.9815,
+            "balanced_acc": 0.9635,
+            "mean_enc": 134.3264,
+            "mean_prose": 44.2261
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9977,
+            "roc_auc": 0.9977,
+            "balanced_acc": 0.9985,
+            "mean_enc": 208.7578,
+            "mean_prose": 23.9662
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0014,
+            "mean_prose": -0.4353
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 15.1195,
+            "mean_prose": 9.3588
+          },
+          "D5_char_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 3.8092,
+            "mean_prose": 3.2685
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 16.5988,
+            "mean_prose": 8.438
+          }
+        }
+      },
+      "nist_ff1_r256": {
+        "mean_tokens": 200.0,
+        "n_trials": 200,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.6717,
+            "roc_auc": 0.6717,
+            "balanced_acc": 0.6525,
+            "mean_enc": 81.7757,
+            "mean_prose": 43.582
+          },
+          "D2_word_length": {
+            "signed_auc": 0.9754,
+            "roc_auc": 0.9754,
+            "balanced_acc": 0.98,
+            "mean_enc": 113.5847,
+            "mean_prose": 28.1127
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": -0.0663,
+            "mean_prose": -0.4327
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.977,
+            "roc_auc": 0.977,
+            "balanced_acc": 0.985,
+            "mean_enc": 10.4884,
+            "mean_prose": 9.3903
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.9512,
+            "roc_auc": 0.9512,
+            "balanced_acc": 0.945,
+            "mean_enc": 3.4418,
+            "mean_prose": 3.2735
+          },
+          "D6_word_bigram": {
+            "signed_auc": 1.0,
+            "roc_auc": 1.0,
+            "balanced_acc": 1.0,
+            "mean_enc": 11.3633,
+            "mean_prose": 8.4383
+          }
+        }
+      },
+      "dm_huffman_14k": {
+        "mean_tokens": 201.5,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.1647,
+            "roc_auc": 0.8353,
+            "balanced_acc": 0.7575,
+            "mean_enc": 25.8871,
+            "mean_prose": 45.6346
+          },
+          "D2_word_length": {
+            "signed_auc": 0.3049,
+            "roc_auc": 0.6951,
+            "balanced_acc": 0.6445,
+            "mean_enc": 18.3423,
+            "mean_prose": 24.5834
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 0.5215,
+            "roc_auc": 0.5215,
+            "balanced_acc": 0.5285,
+            "mean_enc": -0.4327,
+            "mean_prose": -0.4347
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.4915,
+            "roc_auc": 0.5085,
+            "balanced_acc": 0.534,
+            "mean_enc": 9.3567,
+            "mean_prose": 9.3715
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.4623,
+            "roc_auc": 0.5377,
+            "balanced_acc": 0.55,
+            "mean_enc": 3.2618,
+            "mean_prose": 3.2724
+          },
+          "D6_word_bigram": {
+            "signed_auc": 0.9954,
+            "roc_auc": 0.9954,
+            "balanced_acc": 0.972,
+            "mean_enc": 10.0675,
+            "mean_prose": 8.4399
+          }
+        }
+      },
+      "dm_arith_14k": {
+        "mean_tokens": 198.9,
+        "n_trials": 1000,
+        "detectors": {
+          "D1_first_letter": {
+            "signed_auc": 0.1545,
+            "roc_auc": 0.8455,
+            "balanced_acc": 0.765,
+            "mean_enc": 24.979,
+            "mean_prose": 46.745
+          },
+          "D2_word_length": {
+            "signed_auc": 0.2541,
+            "roc_auc": 0.7459,
+            "balanced_acc": 0.6935,
+            "mean_enc": 20.7096,
+            "mean_prose": 26.0391
+          },
+          "D3_stopword_ratio": {
+            "signed_auc": 0.5886,
+            "roc_auc": 0.5886,
+            "balanced_acc": 0.587,
+            "mean_enc": -0.4242,
+            "mean_prose": -0.4361
+          },
+          "D4_unigram_zipf": {
+            "signed_auc": 0.6115,
+            "roc_auc": 0.6115,
+            "balanced_acc": 0.601,
+            "mean_enc": 9.4595,
+            "mean_prose": 9.3348
+          },
+          "D5_char_bigram": {
+            "signed_auc": 0.5868,
+            "roc_auc": 0.5868,
+            "balanced_acc": 0.5845,
+            "mean_enc": 3.2864,
+            "mean_prose": 3.2693
+          },
+          "D6_word_bigram": {
+            "signed_auc": 0.9984,
+            "roc_auc": 0.9984,
+            "balanced_acc": 0.987,
+            "mean_enc": 10.1715,
+            "mean_prose": 8.3731
+          }
+        }
+      }
+    }
+  }
+}

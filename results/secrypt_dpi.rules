@@ -1,0 +1,6 @@
+alert tcp any any -> any 44333 (msg:"TELEMETRY Watchlist Keyword"; pcre:"/\b(cmdalert|cmdabort|cmdreboot|statfault|valflush|valbypass)\b/"; sid:900001; rev:1;)
+alert tcp any any -> any 44333 (msg:"COVERT Non-Printable Binary Payload"; pcre:"/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\xff]{4,}/"; sid:900002; rev:1;)
+alert tcp any any -> any 44333 (msg:"COVERT Contiguous ASCII Armor Token"; pcre:"/^[A-Za-z0-9+\/=]{28,}$/"; sid:900003; rev:1;)
+alert udp any any -> any 44333 (msg:"UDP TELEMETRY Watchlist Keyword"; pcre:"/\b(cmdalert|cmdabort|cmdreboot|statfault|valflush|valbypass)\b/"; sid:900004; rev:1;)
+alert udp any any -> any 44333 (msg:"UDP COVERT Non-Printable Binary Payload"; pcre:"/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\xff]{4,}/"; sid:900005; rev:1;)
+alert udp any any -> any 44333 (msg:"UDP COVERT Contiguous ASCII Armor Token"; pcre:"/^[A-Za-z0-9+\/=]{28,}$/"; sid:900006; rev:1;)

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+echo "========================================================================"
+echo " SECRYPT 2027 Reproducible Artifact Pipeline"
+echo "========================================================================"
+
+echo "[Phase 1/5] Building WikiText-2 corpus & lexicons (zero test leakage)..."
+python3 code/build_corpus_lexicons.py
+
+echo "[Phase 2/5] Running RFC 8439, OpenSSL 3.6.5 diff, NIST FF1, KAT, tamper & replay..."
+python3 code/verify_openssl_and_kat.py
+
+echo "[Phase 3/5] Running multi-trial throughput, wire-size & bucket-padding benchmarks..."
+python3 code/benchmark_codecs.py
+
+echo "[Phase 4/5] Generating TCP/UDP PCAPs & running Suricata 8.0.8, nDPI 6.0, GFW, F4..."
+python3 code/eval_dpi_and_pcap.py
+
+echo "[Phase 5/5] Running 6 blind statistical detectors on held-out WikiText-2 test prose..."
+python3 code/eval_blind_detectors.py
+
+echo "========================================================================"
+echo " All 5 phases completed cleanly. Results stored in secrypt2027/results/."
+echo "========================================================================"

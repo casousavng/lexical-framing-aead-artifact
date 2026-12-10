@@ -1,0 +1,847 @@
+{
+  "n_packets_per_profile": 1000,
+  "external_dict_size": 234454,
+  "suricata_version": "This is Suricata version 8.0.8 RELEASE",
+  "ndpi_version": "nDPI 6.0.0",
+  "regimes": {
+    "regime_a_6w": {
+      "plaintext_telemetry": {
+        "mean_bytes": 52.4,
+        "mean_entropy": 3.8803,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 50.4,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 50.4,
+        "suricata_tcp_sids": {
+          "900001": 504
+        },
+        "suricata_udp_alert_pct": 50.4,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "raw_rfc8439_binary": {
+        "mean_bytes": 34.0,
+        "mean_entropy": 4.9626,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 93.8,
+        "gfw_reasons": {
+          "blocked": 938,
+          "Ex3": 41,
+          "Ex1": 17,
+          "Ex2": 4
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 100.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 91.2,
+        "suricata_tcp_sids": {
+          "900002": 912
+        },
+        "suricata_udp_alert_pct": 91.2,
+        "ndpi_udp_susp_entropy_pct": 65.4,
+        "ndpi_udp_risk_stats": {
+          "Susp Entropy": 654,
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "idx_base64": {
+        "mean_bytes": 48.0,
+        "mean_entropy": 4.951,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 996,
+          "Ex1": 4
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900003": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 56.2,
+        "ndpi_udp_risk_stats": {
+          "Susp Entropy": 562,
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "idx_base32": {
+        "mean_bytes": 56.0,
+        "mean_entropy": 4.5781,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 613,
+          "Ex1": 387
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900003": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "idx_hex": {
+        "mean_bytes": 68.0,
+        "mean_entropy": 3.8317,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 866,
+          "Ex1": 134
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900003": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "mod_z20_legacy": {
+        "mean_bytes": 530.1,
+        "mean_entropy": 4.0585,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 100.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900001": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "utf8_base256": {
+        "mean_bytes": 493.7,
+        "mean_entropy": 4.1213,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "mod_z256_balanced": {
+        "mean_bytes": 207.6,
+        "mean_entropy": 4.0781,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "std_base256_naive_ac": {
+        "mean_bytes": 245.5,
+        "mean_entropy": 4.0045,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "std_base256_balanced": {
+        "mean_bytes": 232.8,
+        "mean_entropy": 4.0853,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "std_base256_B64_padded": {
+        "mean_bytes": 588.1,
+        "mean_entropy": 4.1252,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "bitpack_base256": {
+        "mean_bytes": 232.3,
+        "mean_entropy": 4.0855,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "bip39_n2048": {
+        "mean_bytes": 190.9,
+        "mean_entropy": 4.1344,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 16.4,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "dm_huffman_14k": {
+        "mean_bytes": 188.4,
+        "mean_entropy": 3.984,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 996,
+          "Ex1": 4
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "dm_arith_14k": {
+        "mean_bytes": 187.6,
+        "mean_entropy": 3.9955,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 999,
+          "Ex1": 1
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "dm_arith_B64_padded": {
+        "mean_bytes": 455.1,
+        "mean_entropy": 4.0424,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "nist_ff1_r256": {
+        "mean_bytes": 36.0,
+        "mean_entropy": 3.7428,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 995,
+          "Ex1": 5
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "real_wikitext2_prose": {
+        "mean_bytes": 194.1,
+        "mean_entropy": 4.0083,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 999,
+          "Ex1": 1
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 98.7,
+        "f4_80pct_dict_pct": 15.4,
+        "pass_gfw_f1_f4_80_pct": 84.6,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      }
+    },
+    "regime_b_60w": {
+      "plaintext_telemetry": {
+        "mean_bytes": 532.6,
+        "mean_entropy": 4.0258,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 99.8,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 99.8,
+        "suricata_tcp_sids": {
+          "900001": 998
+        },
+        "suricata_udp_alert_pct": 99.8,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "raw_rfc8439_binary": {
+        "mean_bytes": 88.0,
+        "mean_entropy": 6.1381,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 99.8,
+        "gfw_reasons": {
+          "blocked": 998,
+          "Ex3": 1,
+          "Ex2": 1
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 100.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 99.9,
+        "suricata_tcp_sids": {
+          "900002": 999
+        },
+        "suricata_udp_alert_pct": 99.9,
+        "ndpi_udp_susp_entropy_pct": 99.8,
+        "ndpi_udp_risk_stats": {
+          "Susp Entropy": 998,
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "idx_base64": {
+        "mean_bytes": 120.0,
+        "mean_entropy": 5.5865,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900003": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 100.0,
+        "ndpi_udp_risk_stats": {
+          "Susp Entropy": 1000,
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "idx_base32": {
+        "mean_bytes": 144.0,
+        "mean_entropy": 4.8779,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 729,
+          "Ex1": 271
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900003": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 5.5,
+        "ndpi_udp_risk_stats": {
+          "Susp Entropy": 55,
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "idx_hex": {
+        "mean_bytes": 176.0,
+        "mean_entropy": 3.9375,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 968,
+          "Ex1": 32
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900003": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "mod_z20_legacy": {
+        "mean_bytes": 1016.5,
+        "mean_entropy": 4.0705,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 100.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 100.0,
+        "pass_gfw_f1_f4_80_pct": 0.0,
+        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_sids": {
+          "900001": 1000
+        },
+        "suricata_udp_alert_pct": 100.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "utf8_base256": {
+        "mean_bytes": 3445.4,
+        "mean_entropy": 4.1479,
+        "udp_mtu_ok_pct": 0.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "mod_z256_balanced": {
+        "mean_bytes": 538.6,
+        "mean_entropy": 4.1205,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "std_base256_naive_ac": {
+        "mean_bytes": 595.8,
+        "mean_entropy": 4.0398,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "std_base256_balanced": {
+        "mean_bytes": 564.3,
+        "mean_entropy": 4.1254,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "std_base256_B64_padded": {
+        "mean_bytes": 589.1,
+        "mean_entropy": 4.1255,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "bitpack_base256": {
+        "mean_bytes": 410.9,
+        "mean_entropy": 4.1152,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "bip39_n2048": {
+        "mean_bytes": 441.2,
+        "mean_entropy": 4.1834,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 36.4,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "dm_huffman_14k": {
+        "mean_bytes": 440.6,
+        "mean_entropy": 4.0293,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "dm_arith_14k": {
+        "mean_bytes": 435.9,
+        "mean_entropy": 4.0433,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "dm_arith_B64_padded": {
+        "mean_bytes": 454.6,
+        "mean_entropy": 4.0443,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "nist_ff1_r256": {
+        "mean_bytes": 368.3,
+        "mean_entropy": 4.1097,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 0.0,
+        "f4_80pct_dict_pct": 0.0,
+        "pass_gfw_f1_f4_80_pct": 100.0,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      },
+      "real_wikitext2_prose": {
+        "mean_bytes": 343.2,
+        "mean_entropy": 4.043,
+        "udp_mtu_ok_pct": 100.0,
+        "gfw_block_pct": 0.0,
+        "gfw_reasons": {
+          "Ex2": 1000
+        },
+        "f1_entropy_pct": 0.0,
+        "f2_nonprint_pct": 0.0,
+        "f3_watchlist_pct": 0.0,
+        "f4_strict_dict_pct": 100.0,
+        "f4_80pct_dict_pct": 7.9,
+        "pass_gfw_f1_f4_80_pct": 92.1,
+        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_sids": {},
+        "suricata_udp_alert_pct": 0.0,
+        "ndpi_udp_susp_entropy_pct": 0.0,
+        "ndpi_udp_risk_stats": {
+          "Unidirectional Traffic": 1000
+        }
+      }
+    }
+  }
+}
