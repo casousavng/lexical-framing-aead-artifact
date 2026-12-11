@@ -65,6 +65,14 @@ def roc_auc_signed(pos_scores: list[float], neg_scores: list[float]) -> tuple[fl
     return s_auc, max(s_auc, 1.0 - s_auc)
 
 
+def auc_ci95(auc: float, n_pos: int, n_neg: int) -> float:
+    """Hanley-McNeil (1982) 95% half-width for a ROC-AUC estimate."""
+    q1 = auc / (2.0 - auc)
+    q2 = 2.0 * auc * auc / (1.0 + auc)
+    var = (auc * (1.0 - auc) + (n_pos - 1) * (q1 - auc * auc) + (n_neg - 1) * (q2 - auc * auc)) / (n_pos * n_neg)
+    return 1.96 * math.sqrt(max(0.0, var))
+
+
 def logistic_5fold_auc(
     pos_feats: list[list[float]],
     neg_feats: list[list[float]],
@@ -320,8 +328,8 @@ def main() -> None:
         "indict_support_control_m60": {},
     }
 
-    # Evaluate at m=60 (1,000 strictly disjoint slices) AND m=200 (750 strictly disjoint slices: 750*232=174k < 179.7k)
-    for exp_label, m_ops, n_trials in (("packet_m60", 60, 1000), ("flow_m200", 200, 750)):
+    # Evaluate at m=60 (1,000 strictly disjoint slices) AND m=200 (700 strictly disjoint slices: 700*254=177.8k < 179.7k)
+    for exp_label, m_ops, n_trials in (("packet_m60", 60, 1000), ("flow_m200", 200, 700)):
         print(f"\n=== Blind Red-Team (INTACT disjoint test): {exp_label} (n={n_trials}) ===")
         schemes = [
             ("std_base256_naive_ac", lambda i, msg: std_naive.seal(msg, nonce=rng.randbytes(12), seq=i).split(" ")),
@@ -367,6 +375,7 @@ def main() -> None:
                 "n_trials": n_cur,
                 "detectors": {},
                 "joint_D1_to_D6_5fold_auc": round(joint_auc, 4),
+                "joint_D1_to_D6_ci95": round(auc_ci95(joint_auc, n_cur, n_cur), 4),
             }
             line = f"  {sname:21s} ({metrics['mean_tokens']:5.1f}w) |"
             for d in det_names:
@@ -376,6 +385,7 @@ def main() -> None:
                 metrics["detectors"][d] = {
                     "signed_auc": round(s_auc, 4),
                     "roc_auc": round(ts_auc, 4),
+                    "ci95": round(auc_ci95(ts_auc, n_cur, n_cur), 4),
                     "mean_enc": round(m_pos, 4),
                     "mean_prose": round(m_neg, 4),
                 }
@@ -402,6 +412,7 @@ def main() -> None:
                     ctrl_det[d] = {
                         "signed_auc": round(s_a, 4),
                         "roc_auc": round(ts_a, 4),
+                        "ci95": round(auc_ci95(ts_a, len(cp[d]), len(cn[d])), 4),
                         "mean_enc": round(sum(cp[d]) / len(cp[d]), 4),
                         "mean_prose": round(sum(cn[d]) / len(cn[d]), 4),
                     }

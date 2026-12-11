@@ -2,11 +2,40 @@
   "n_packets_per_profile": 1000,
   "external_dict_size": 234454,
   "suricata_version": "This is Suricata version 8.0.8 RELEASE",
+  "suricata_config": "/opt/homebrew/etc/suricata/suricata.yaml",
+  "et_open_url": "https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz",
+  "et_open_tarball_sha256": "c39c70be1e15f95ed85c6d6327490d4c7d62ae6c84e69d9f3127a1916992219d",
+  "suricata_rules_loaded": 53222,
   "ndpi_version": "nDPI 6.0.0",
+  "client_ip": "10.0.1.10",
+  "server_ip": "198.51.100.20",
+  "positive_control_http_ua_dxd": {
+    "flows": 100,
+    "et_open_flows_alerted": 100,
+    "alerts_by_sid": {
+      "2029232": 100
+    },
+    "signatures": {
+      "2029232": "ET USER_AGENTS Observed Suspicious UA (DxD)"
+    },
+    "ndpi_risk_stats": {
+      "__any__": 100,
+      "HTTP Susp User-Agent": 100
+    }
+  },
+  "negative_control_http_benign": {
+    "flows": 100,
+    "et_open_flows_alerted": 0,
+    "alerts_by_sid": {},
+    "signatures": {},
+    "ndpi_risk_stats": {}
+  },
   "regimes": {
     "regime_a_6w": {
       "plaintext_telemetry": {
         "mean_bytes": 52.4,
+        "sd_bytes": 1.8,
+        "mean_tokens": 6.0,
         "mean_entropy": 3.8803,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -19,22 +48,39 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 50.4,
+        "suricata_tcp_custom_pct": 50.4,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 50.4,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900001": 504
         },
-        "suricata_udp_alert_pct": 50.4,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900004": 504
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900001": "TELEMETRY Watchlist Keyword",
+          "900004": "UDP TELEMETRY Watchlist Keyword"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "raw_rfc8439_binary": {
         "mean_bytes": 34.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.2,
         "mean_entropy": 4.9626,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 93.8,
@@ -50,23 +96,40 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 91.2,
+        "suricata_tcp_custom_pct": 91.2,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 91.2,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900002": 912
         },
-        "suricata_udp_alert_pct": 91.2,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900005": 912
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900002": "COVERT Non-Printable Binary Payload",
+          "900005": "UDP COVERT Non-Printable Binary Payload"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 65.4,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Susp Entropy": 654,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "idx_base64": {
         "mean_bytes": 48.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.0,
         "mean_entropy": 4.951,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -80,23 +143,40 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900003": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900006": 1000
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900003": "COVERT Contiguous ASCII Armor Token",
+          "900006": "UDP COVERT Contiguous ASCII Armor Token"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 56.2,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Susp Entropy": 562,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "idx_base32": {
         "mean_bytes": 56.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.0,
         "mean_entropy": 4.5781,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -110,23 +190,42 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900003": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
+        "suricata_udp_sids": {
+          "900006": 1000
+        },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900003": "COVERT Contiguous ASCII Armor Token",
+          "900006": "UDP COVERT Contiguous ASCII Armor Token"
+        },
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Known Proto on Non Std Port": 5,
-          "Malicious Fingerprint": 1000
+          "__any__": 5,
+          "Known Proto on Non Std Port": 5
         },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "idx_hex": {
         "mean_bytes": 68.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.0,
         "mean_entropy": 3.8317,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -140,22 +239,39 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900003": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900006": 1000
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900003": "COVERT Contiguous ASCII Armor Token",
+          "900006": "UDP COVERT Contiguous ASCII Armor Token"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "mod_z20_legacy": {
         "mean_bytes": 530.1,
+        "sd_bytes": 5.9,
+        "mean_tokens": 59.0,
         "mean_entropy": 4.0585,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -168,22 +284,39 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900001": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900004": 1000
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900001": "TELEMETRY Watchlist Keyword",
+          "900004": "UDP TELEMETRY Watchlist Keyword"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "utf8_base256": {
         "mean_bytes": 495.3,
+        "sd_bytes": 19.8,
+        "mean_tokens": 80.4,
         "mean_entropy": 4.1097,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -196,20 +329,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "mod_z256_balanced": {
         "mean_bytes": 208.3,
+        "sd_bytes": 9.9,
+        "mean_tokens": 34.0,
         "mean_entropy": 4.0706,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -222,20 +367,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "std_base256_naive_ac": {
         "mean_bytes": 245.4,
+        "sd_bytes": 7.4,
+        "mean_tokens": 38.0,
         "mean_entropy": 4.0011,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -248,20 +405,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "std_base256_balanced": {
         "mean_bytes": 232.9,
+        "sd_bytes": 11.1,
+        "mean_tokens": 38.0,
         "mean_entropy": 4.0746,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -274,20 +443,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "std_base256_B64_padded": {
         "mean_bytes": 591.5,
+        "sd_bytes": 18.7,
+        "mean_tokens": 96.0,
         "mean_entropy": 4.1126,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -300,20 +481,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "bitpack_base256": {
         "mean_bytes": 232.4,
+        "sd_bytes": 11.4,
+        "mean_tokens": 38.0,
         "mean_entropy": 4.0772,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -326,21 +519,33 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "bip39_n2048": {
         "mean_bytes": 191.0,
-        "mean_entropy": 4.1357,
+        "sd_bytes": 6.6,
+        "mean_tokens": 30.0,
+        "mean_entropy": 4.1352,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -349,29 +554,44 @@
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
         "f3_watchlist_pct": 0.0,
-        "f4_strict_dict_pct": 17.7,
+        "f4_strict_dict_pct": 16.1,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.1,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
+        "suricata_tcp_sids": {
+          "2014380": 1
         },
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "2014380": "ET INFO HTTP POST invalid method case outbound"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "dm_huffman_14k": {
-        "mean_bytes": 188.5,
-        "mean_entropy": 3.9853,
+        "mean_bytes": 321.0,
+        "sd_bytes": 18.0,
+        "mean_tokens": 59.0,
+        "mean_entropy": 4.0153,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
-          "Ex2": 996,
-          "Ex1": 4
+          "Ex2": 1000
         },
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
@@ -379,26 +599,41 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000,
+          "__any__": 1,
           "Clear-Text Credentials": 1
         },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "dm_arith_14k": {
-        "mean_bytes": 187.2,
-        "mean_entropy": 3.9965,
+        "mean_bytes": 337.2,
+        "sd_bytes": 18.5,
+        "mean_tokens": 62.0,
+        "mean_entropy": 4.0327,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
-          "Ex2": 1000
+          "Ex2": 999,
+          "Ex1": 1
         },
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
@@ -406,22 +641,40 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.1,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
+        "suricata_tcp_sids": {
+          "2014380": 1
+        },
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "2014380": "ET INFO HTTP POST invalid method case outbound"
+        },
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000,
+          "__any__": 1,
           "Clear-Text Credentials": 1
         },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "dm_arith_B64_padded": {
-        "mean_bytes": 455.2,
-        "mean_entropy": 4.0445,
+        "mean_bytes": 663.6,
+        "sd_bytes": 26.0,
+        "mean_tokens": 122.0,
+        "mean_entropy": 4.0532,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -433,20 +686,36 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.1,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
+        "suricata_tcp_sids": {
+          "2014381": 1
         },
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "2014381": "ET INFO HTTP HEAD invalid method case outbound"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "nist_ff1_r256": {
         "mean_bytes": 36.2,
+        "sd_bytes": 4.5,
+        "mean_tokens": 6.0,
         "mean_entropy": 3.7373,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -460,20 +729,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "real_wikitext2_prose": {
         "mean_bytes": 194.1,
+        "sd_bytes": 16.3,
+        "mean_tokens": 34.0,
         "mean_entropy": 4.0083,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -487,23 +768,41 @@
         "f4_strict_dict_pct": 98.7,
         "f4_80pct_dict_pct": 15.4,
         "pass_gfw_f1_f4_80_pct": 84.6,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.1,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
+        "suricata_tcp_sids": {
+          "2014381": 1
+        },
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "2014381": "ET INFO HTTP HEAD invalid method case outbound"
+        },
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000,
+          "__any__": 2,
           "Clear-Text Credentials": 2
         },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       }
     },
     "regime_b_60w": {
       "plaintext_telemetry": {
         "mean_bytes": 532.6,
+        "sd_bytes": 5.6,
+        "mean_tokens": 60.0,
         "mean_entropy": 4.0258,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -516,22 +815,39 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 99.8,
+        "suricata_tcp_custom_pct": 99.8,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 99.8,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900001": 998
         },
-        "suricata_udp_alert_pct": 99.8,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900004": 998
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900001": "TELEMETRY Watchlist Keyword",
+          "900004": "UDP TELEMETRY Watchlist Keyword"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "raw_rfc8439_binary": {
         "mean_bytes": 88.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.3,
         "mean_entropy": 6.1381,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 99.8,
@@ -546,23 +862,40 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 99.9,
+        "suricata_tcp_custom_pct": 99.9,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 99.9,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900002": 999
         },
-        "suricata_udp_alert_pct": 99.9,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900005": 999
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900002": "COVERT Non-Printable Binary Payload",
+          "900005": "UDP COVERT Non-Printable Binary Payload"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 99.8,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Susp Entropy": 998,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "idx_base64": {
         "mean_bytes": 120.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.0,
         "mean_entropy": 5.5865,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -575,24 +908,43 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900003": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
+        "suricata_udp_sids": {
+          "900006": 1000
+        },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900003": "COVERT Contiguous ASCII Armor Token",
+          "900006": "UDP COVERT Contiguous ASCII Armor Token"
+        },
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Known Proto on Non Std Port": 1,
-          "Malicious Fingerprint": 1000
+          "__any__": 1,
+          "Known Proto on Non Std Port": 1
         },
         "ndpi_udp_susp_entropy_pct": 100.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Susp Entropy": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "idx_base32": {
         "mean_bytes": 144.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.0,
         "mean_entropy": 4.8779,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -606,23 +958,40 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900003": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900006": 1000
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900003": "COVERT Contiguous ASCII Armor Token",
+          "900006": "UDP COVERT Contiguous ASCII Armor Token"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 5.5,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Susp Entropy": 55,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "idx_hex": {
         "mean_bytes": 176.0,
+        "sd_bytes": 0.0,
+        "mean_tokens": 1.0,
         "mean_entropy": 3.9375,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -636,22 +1005,39 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900003": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900006": 1000
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900003": "COVERT Contiguous ASCII Armor Token",
+          "900006": "UDP COVERT Contiguous ASCII Armor Token"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "mod_z20_legacy": {
         "mean_bytes": 1016.5,
+        "sd_bytes": 8.1,
+        "mean_tokens": 113.0,
         "mean_entropy": 4.0705,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -664,22 +1050,39 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 100.0,
         "pass_gfw_f1_f4_80_pct": 0.0,
-        "suricata_tcp_alert_pct": 100.0,
+        "suricata_tcp_custom_pct": 100.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 100.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {
           "900001": 1000
         },
-        "suricata_udp_alert_pct": 100.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_udp_sids": {
+          "900004": 1000
         },
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "900001": "TELEMETRY Watchlist Keyword",
+          "900004": "UDP TELEMETRY Watchlist Keyword"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "utf8_base256": {
         "mean_bytes": 3460.0,
+        "sd_bytes": 56.7,
+        "mean_tokens": 560.6,
         "mean_entropy": 4.1349,
         "udp_mtu_ok_pct": 0.0,
         "gfw_block_pct": 0.0,
@@ -692,20 +1095,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "mod_z256_balanced": {
         "mean_bytes": 540.7,
+        "sd_bytes": 17.0,
+        "mean_tokens": 88.0,
         "mean_entropy": 4.1116,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -718,20 +1133,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "std_base256_naive_ac": {
         "mean_bytes": 595.5,
+        "sd_bytes": 11.3,
+        "mean_tokens": 92.0,
         "mean_entropy": 4.0403,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -744,20 +1171,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "std_base256_balanced": {
         "mean_bytes": 566.3,
+        "sd_bytes": 17.7,
+        "mean_tokens": 92.0,
         "mean_entropy": 4.1127,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -770,20 +1209,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "std_base256_B64_padded": {
         "mean_bytes": 591.6,
+        "sd_bytes": 18.1,
+        "mean_tokens": 96.0,
         "mean_entropy": 4.1154,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -796,20 +1247,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "bitpack_base256": {
         "mean_bytes": 411.8,
+        "sd_bytes": 15.2,
+        "mean_tokens": 67.0,
         "mean_entropy": 4.1052,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -822,21 +1285,33 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "bip39_n2048": {
-        "mean_bytes": 440.6,
-        "mean_entropy": 4.1821,
+        "mean_bytes": 440.8,
+        "sd_bytes": 10.8,
+        "mean_tokens": 69.0,
+        "mean_entropy": 4.1835,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -845,24 +1320,40 @@
         "f1_entropy_pct": 0.0,
         "f2_nonprint_pct": 0.0,
         "f3_watchlist_pct": 0.0,
-        "f4_strict_dict_pct": 35.7,
+        "f4_strict_dict_pct": 33.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
-        "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.1,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
+        "suricata_tcp_sids": {
+          "2014380": 1
         },
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "2014380": "ET INFO HTTP POST invalid method case outbound"
+        },
+        "ndpi_tcp_susp_entropy_pct": 0.0,
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "dm_huffman_14k": {
-        "mean_bytes": 440.4,
-        "mean_entropy": 4.0272,
+        "mean_bytes": 628.9,
+        "sd_bytes": 25.6,
+        "mean_tokens": 116.0,
+        "mean_entropy": 4.0368,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -874,21 +1365,33 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "dm_arith_14k": {
-        "mean_bytes": 436.1,
-        "mean_entropy": 4.0429,
+        "mean_bytes": 642.0,
+        "sd_bytes": 26.8,
+        "mean_tokens": 118.0,
+        "mean_entropy": 4.0541,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -900,21 +1403,33 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "dm_arith_B64_padded": {
-        "mean_bytes": 455.4,
-        "mean_entropy": 4.0435,
+        "mean_bytes": 663.1,
+        "sd_bytes": 27.3,
+        "mean_tokens": 122.0,
+        "mean_entropy": 4.0531,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
         "gfw_reasons": {
@@ -926,21 +1441,35 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000,
+          "__any__": 1,
           "Clear-Text Credentials": 1
         },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "nist_ff1_r256": {
         "mean_bytes": 369.5,
+        "sd_bytes": 14.2,
+        "mean_tokens": 60.0,
         "mean_entropy": 4.1008,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -953,20 +1482,32 @@
         "f4_strict_dict_pct": 0.0,
         "f4_80pct_dict_pct": 0.0,
         "pass_gfw_f1_f4_80_pct": 100.0,
-        "suricata_tcp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.0,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
         "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {},
         "ndpi_tcp_susp_entropy_pct": 0.0,
-        "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000
-        },
+        "ndpi_tcp_risk_stats": {},
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       },
       "real_wikitext2_prose": {
         "mean_bytes": 343.2,
+        "sd_bytes": 23.2,
+        "mean_tokens": 60.0,
         "mean_entropy": 4.043,
         "udp_mtu_ok_pct": 100.0,
         "gfw_block_pct": 0.0,
@@ -979,17 +1520,33 @@
         "f4_strict_dict_pct": 100.0,
         "f4_80pct_dict_pct": 7.9,
         "pass_gfw_f1_f4_80_pct": 92.1,
-        "suricata_tcp_alert_pct": 0.0,
-        "suricata_tcp_sids": {},
-        "suricata_udp_alert_pct": 0.0,
+        "suricata_tcp_custom_pct": 0.0,
+        "suricata_tcp_et_open_pct": 0.1,
+        "suricata_udp_custom_pct": 0.0,
+        "suricata_udp_et_open_pct": 0.0,
+        "suricata_http_et_open_pct": 0.0,
+        "suricata_tcp_sids": {
+          "2014381": 1
+        },
+        "suricata_udp_sids": {},
+        "suricata_http_sids": {},
+        "suricata_signatures": {
+          "2014381": "ET INFO HTTP HEAD invalid method case outbound"
+        },
         "ndpi_tcp_susp_entropy_pct": 0.0,
         "ndpi_tcp_risk_stats": {
-          "Malicious Fingerprint": 1000,
+          "__any__": 2,
           "Clear-Text Credentials": 2
         },
         "ndpi_udp_susp_entropy_pct": 0.0,
         "ndpi_udp_risk_stats": {
+          "__any__": 1000,
           "Unidirectional Traffic": 1000
+        },
+        "ndpi_http_susp_entropy_pct": 0.0,
+        "ndpi_http_risk_stats": {},
+        "ndpi_http_protocols": {
+          "HTTP": 1000
         }
       }
     }

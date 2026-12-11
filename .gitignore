@@ -2,5 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 results/pcaps/
+results/et_open/
 results/ai_audit_secrypt.json
 paper/

@@ -21,6 +21,7 @@ import hashlib
 import heapq
 import hmac
 import json
+import math
 import os
 import random
 import struct
@@ -291,6 +292,17 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
         kh = hmac.new(prk, f"{cid}|K-HDR-V2".encode("ascii") + b"\x01", hashlib.sha256).digest()
         return ka, kh
 
+    def ref_fixed_count(cost_mass: dict[float, float], nbits: int, slack: int, sec: int = 40) -> int:
+        # Wire spec: R(n) = min r with min_{theta in {k/160 : 1<=k<=240}} (theta*(n+s) + r*ln E[e^{-theta*cost}]) / ln 2 <= -sec
+        lmgf = []
+        for k in range(1, 241):
+            th = k / 160.0
+            lmgf.append((th, math.log(sum(p * math.exp(-th * c) for c, p in cost_mass.items()))))
+        r = 1
+        while min(th * (nbits + slack) + r * lm for th, lm in lmgf) / math.log(2.0) > -sec:
+            r += 1
+        return r
+
     # 1. Standard Base-256 KAT (independent OpenSSL + inline HKDF)
     std = StandardBase256AEAD(master_key, v_op, v_bal, bucket_size=0, use_seq=True)
     wire_std = std.seal(pt_words, aad=aad, nonce=nonce, seq=seq)
@@ -324,7 +336,7 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
     ka_h, kh_h = ref_hkdf_subkeys(master_key, "DMHUFF")
     hdr_h = openssl_chacha20_stream(lib, kh_h, 0, nonce, 64)
     len_h = bytes([((len(plain_bytes) >> 8) & 0xFF) ^ hdr_h[0], (len(plain_bytes) & 0xFF) ^ hdr_h[1]])
-    ct_h, tag_h = openssl_aead_seal(lib, ka_h, nonce, plain_bytes, b"DMHUFF|B=0|S=1|" + len_h + aad)
+    ct_h, tag_h = openssl_aead_seal(lib, ka_h, nonce, plain_bytes, b"DMHUFF|B=0|S=1|W=FIX40|" + len_h + aad)
     blob_h = nonce + len_h + ct_h + tag_h
     # Standalone canonical Huffman code table (prefix lookup by (code, bit_len))
     hp: list[tuple[int, int, object]] = [(c, i, i) for i, c in enumerate(dm_c)]
@@ -354,13 +366,16 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
         prev_dep = d
         ref_lookup[(code_v, d)] = dm_w[sym]
         code_v += 1
-    bit_stream = "".join(f"{b:08b}" for b in (blob_h + hdr_h[2:10]))
+    depth_mass: dict[float, float] = {}
+    for d in depths:
+        depth_mass[float(d)] = depth_mass.get(float(d), 0.0) + 2.0 ** (-d)
+    r_h = ref_fixed_count(depth_mass, len(blob_h) * 8, 0)
+    bit_stream = "".join(f"{b:08b}" for b in (blob_h + openssl_chacha20_stream(lib, kh_h, 1, nonce, 20 * r_h // 8 + 64)))
     ref_huff_toks: list[str] = []
     cur_code = 0
     cur_len = 0
     pos_b = 0
-    target_h = len(blob_h) * 8
-    while pos_b < target_h or cur_len > 0:
+    while len(ref_huff_toks) < r_h:
         cur_code = (cur_code << 1) | int(bit_stream[pos_b])
         cur_len += 1
         pos_b += 1
@@ -369,8 +384,7 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
             ref_huff_toks.append(w_match)
             cur_code = 0
             cur_len = 0
-            if pos_b >= target_h:
-                break
+    assert pos_b >= len(blob_h) * 8
     assert wire_huff == " ".join(ref_huff_toks)
 
     # 4. DM-Arithmetic KAT (independent OpenSSL + inline HKDF + standalone 32-bit WNC decoder)
@@ -379,9 +393,8 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
     ka_a, kh_a = ref_hkdf_subkeys(master_key, "DMARITH")
     hdr_a = openssl_chacha20_stream(lib, kh_a, 0, nonce, 64)
     len_a = bytes([((len(plain_bytes) >> 8) & 0xFF) ^ hdr_a[0], (len(plain_bytes) & 0xFF) ^ hdr_a[1]])
-    ct_a, tag_a = openssl_aead_seal(lib, ka_a, nonce, plain_bytes, b"DMARITH|B=0|S=1|" + len_a + aad)
+    ct_a, tag_a = openssl_aead_seal(lib, ka_a, nonce, plain_bytes, b"DMARITH|B=0|S=1|W=FIX40|" + len_a + aad)
     blob_a = nonce + len_a + ct_a + tag_a
-    tail_a = openssl_chacha20_stream(lib, kh_a, 1, nonce, 128)
     # Standalone scaled CDF (sum 2^20) + 32-bit WNC inverse decoder
     tot_f = 1 << 20
     raw_tot = sum(dm_c)
@@ -404,6 +417,12 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
     cdf = [0]
     for f in sc:
         cdf.append(cdf[-1] + f)
+    info_mass: dict[float, float] = {}
+    for f in sc:
+        c_bits = -math.log2(f / tot_f)
+        info_mass[c_bits] = info_mass.get(c_bits, 0.0) + f / tot_f
+    r_a = ref_fixed_count(info_mass, len(blob_a) * 8, 40)
+    tail_a = openssl_chacha20_stream(lib, kh_a, 1, nonce, 3 * r_a + 64)
     st_bytes = blob_a + tail_a
     st_bits = [((st_bytes[i >> 3] >> (7 - (i & 7))) & 1) for i in range(len(st_bytes) * 8)]
     lo, hi = 0, (1 << 32) - 1
@@ -415,7 +434,7 @@ def verify_independent_openssl_kats(lib: ctypes.CDLL, bundle: dict) -> dict:
     em = 0
     pd = 0
     ref_arith_toks: list[str] = []
-    while em < len(blob_a) * 8:
+    while len(ref_arith_toks) < r_a:
         rg = hi - lo + 1
         sv = ((cv - lo + 1) * tot_f - 1) // rg
         sy = bisect.bisect_right(cdf, sv) - 1
@@ -708,39 +727,64 @@ def verify_msb_and_renewal_pitfalls(bundle: dict) -> dict:
 
     expected_bip_distinct = 2048.0 * (1.0 - (2047.0 / 2048.0) ** 2000)
 
-    # Kerckhoffs Renewal-Boundary Distinguisher on DM-Huffman (1,000 frames vs 1,000 true i.i.d. Q_huff draws)
-    huff_u = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, bucket_size=0, use_seq=True)
-    huff_b = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, bucket_size=64, use_seq=True)
-    cum_q: list[float] = []
-    acc = 0.0
-    for w in dm_w:
-        acc += 2.0 ** (-huff_u.word_to_code[w][1])
-        cum_q.append(acc)
+    # Kerckhoffs Renewal-Boundary Distinguishers on DM-Huffman, legacy renewal stopping vs. fixed word count
+    # (1,000 frames per setting vs. 1,000 true i.i.d. Q_huff draws of identical word count)
+    def renewal_audit(stopping: str) -> dict:
+        huff_u = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, bucket_size=0, use_seq=True, stopping=stopping)
+        huff_b = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, bucket_size=64, use_seq=True, stopping=stopping)
+        cum_q: list[float] = []
+        acc = 0.0
+        for w in dm_w:
+            acc += 2.0 ** (-huff_u.word_to_code[w][1])
+            cum_q.append(acc)
 
-    def sample_q(k: int) -> list[str]:
-        return [dm_w[min(bisect.bisect_left(cum_q, rng.random()), len(dm_w) - 1)] for _ in range(k)]
+        def sample_q(k: int) -> list[str]:
+            return [dm_w[min(bisect.bisect_left(cum_q, rng.random()), len(dm_w) - 1)] for _ in range(k)]
 
-    u_enc_hit = u_iid_hit = b_enc_hit = b_iid_hit = 0
-    u_enc_last: list[int] = []
-    u_iid_last: list[int] = []
-    for i in range(1000):
-        msg60 = [v_op[rng.randrange(20)] for _ in range(60)]
-        tu = huff_u.seal(msg60, nonce=rng.randbytes(12), seq=i).split(" ")
-        qu = sample_q(len(tu))
-        du = [huff_u.word_to_code[w][1] for w in tu]
-        dqu = [huff_u.word_to_code[w][1] for w in qu]
-        u_enc_hit += int((sum(du) // 8) > ((sum(du) - du[-1]) // 8))
-        u_iid_hit += int((sum(dqu) // 8) > ((sum(dqu) - dqu[-1]) // 8))
-        u_enc_last.append(du[-1])
-        u_iid_last.append(dqu[-1])
+        u_enc_hit = u_iid_hit = b_enc_hit = b_iid_hit = 0
+        u_enc_last: list[int] = []
+        u_iid_last: list[int] = []
+        n_words: list[int] = []
+        for i in range(1000):
+            msg60 = [v_op[rng.randrange(20)] for _ in range(60)]
+            tu = huff_u.seal(msg60, nonce=rng.randbytes(12), seq=i).split(" ")
+            qu = sample_q(len(tu))
+            du = [huff_u.word_to_code[w][1] for w in tu]
+            dqu = [huff_u.word_to_code[w][1] for w in qu]
+            u_enc_hit += int((sum(du) // 8) > ((sum(du) - du[-1]) // 8))
+            u_iid_hit += int((sum(dqu) // 8) > ((sum(dqu) - dqu[-1]) // 8))
+            u_enc_last.append(du[-1])
+            u_iid_last.append(dqu[-1])
+            n_words.append(len(tu))
 
-        # B=64 -> 14 hdr + 4 seq + 64 bucket + 16 tag = 98 bytes = 784 bits exact fixed target
-        tb = huff_b.seal(msg60, nonce=rng.randbytes(12), seq=i).split(" ")
-        qb = sample_q(len(tb))
-        db = [huff_b.word_to_code[w][1] for w in tb]
-        dqb = [huff_b.word_to_code[w][1] for w in qb]
-        b_enc_hit += int((sum(db) - db[-1]) < 784 <= sum(db))
-        b_iid_hit += int((sum(dqb) - dqb[-1]) < 784 <= sum(dqb))
+            # B=64 -> 14 hdr + 4 seq + 64 bucket + 16 tag = 98 bytes = 784 bits exact fixed target
+            tb = huff_b.seal(msg60, nonce=rng.randbytes(12), seq=i).split(" ")
+            qb = sample_q(len(tb))
+            db = [huff_b.word_to_code[w][1] for w in tb]
+            dqb = [huff_b.word_to_code[w][1] for w in qb]
+            b_enc_hit += int((sum(db) - db[-1]) < 784 <= sum(db))
+            b_iid_hit += int((sum(dqb) - dqb[-1]) < 784 <= sum(dqb))
+
+        def adv_ci(a: int, b: int) -> tuple[float, float]:
+            pa, pb = a / 1000.0, b / 1000.0
+            return round(pa - pb, 3), round(1.96 * math.sqrt(pa * (1 - pa) / 1000.0 + pb * (1 - pb) / 1000.0), 3)
+
+        u_adv, u_ci = adv_ci(u_enc_hit, u_iid_hit)
+        b_adv, b_ci = adv_ci(b_enc_hit, b_iid_hit)
+        return {
+            "trials": 1000,
+            "mean_words_m60": round(sum(n_words) / len(n_words), 1),
+            "unpadded_byte_straddle_enc": u_enc_hit,
+            "unpadded_byte_straddle_iid": u_iid_hit,
+            "unpadded_single_pkt_adv": u_adv,
+            "unpadded_adv_ci95": u_ci,
+            "last_word_mean_bits_enc": round(sum(u_enc_last) / 1000.0, 2),
+            "last_word_mean_bits_iid": round(sum(u_iid_last) / 1000.0, 2),
+            "b64_784bit_straddle_enc": b_enc_hit,
+            "b64_784bit_straddle_iid": b_iid_hit,
+            "b64_single_pkt_adv": b_adv,
+            "b64_adv_ci95": b_ci,
+        }
 
     return {
         "n20_nonce_msb_counts": dict(sorted(n20_nonce_msb.items())),
@@ -752,17 +796,8 @@ def verify_msb_and_renewal_pitfalls(bundle: dict) -> dict:
         "bip39_pre_last_distinct_in_2000": len(bip_pre_last),
         "bip39_body_last_distinct_in_2000": len(bip_body_last),
         "bip39_expected_uniform_distinct_in_2000": round(expected_bip_distinct, 1),
-        "kerckhoffs_renewal_audit": {
-            "trials": 1000,
-            "unpadded_byte_straddle_enc": u_enc_hit,
-            "unpadded_byte_straddle_iid": u_iid_hit,
-            "unpadded_single_pkt_adv": round((u_enc_hit - u_iid_hit) / 1000.0, 3),
-            "last_word_mean_bits_enc": round(sum(u_enc_last) / 1000.0, 2),
-            "last_word_mean_bits_iid": round(sum(u_iid_last) / 1000.0, 2),
-            "b64_784bit_straddle_enc": b_enc_hit,
-            "b64_784bit_straddle_iid": b_iid_hit,
-            "b64_single_pkt_adv": round((b_enc_hit - b_iid_hit) / 1000.0, 3),
-        },
+        "kerckhoffs_renewal_audit": renewal_audit("renewal"),
+        "kerckhoffs_fixed_count_audit": renewal_audit("fixed"),
     }
 
 
@@ -793,18 +828,20 @@ def main() -> None:
     )
 
     msb = verify_msb_and_renewal_pitfalls(bundle)
-    kr = msb["kerckhoffs_renewal_audit"]
     print(
         f"      MSB (2k): N=20 {msb['n20_nonce_msb_support']}/{msb['n20_tag_msb_support']}; "
         f"N=256 {msb['n256_nonce_msb_support']}/{msb['n256_tag_msb_support']}; "
         f"BIP-39 {msb['bip39_pre_last_distinct_in_2000']}/{msb['bip39_body_last_distinct_in_2000']} "
         f"(exp. {msb['bip39_expected_uniform_distinct_in_2000']})"
     )
-    print(
-        f"      Kerckhoffs Renewal (DM-Huff): unpadded adv={kr['unpadded_single_pkt_adv']:.3f} "
-        f"(last-word {kr['last_word_mean_bits_enc']} vs {kr['last_word_mean_bits_iid']} b); "
-        f"B=64 adv={kr['b64_single_pkt_adv']:.3f}"
-    )
+    for label, key_name in (("Renewal (legacy)", "kerckhoffs_renewal_audit"), ("Fixed count", "kerckhoffs_fixed_count_audit")):
+        kr = msb[key_name]
+        print(
+            f"      Kerckhoffs {label} (DM-Huff, {kr['mean_words_m60']} words): "
+            f"unpadded adv={kr['unpadded_single_pkt_adv']:.3f}+-{kr['unpadded_adv_ci95']:.3f} "
+            f"(last-word {kr['last_word_mean_bits_enc']} vs {kr['last_word_mean_bits_iid']} b); "
+            f"B=64 adv={kr['b64_single_pkt_adv']:.3f}+-{kr['b64_adv_ci95']:.3f}"
+        )
 
     out = {
         "openssl_version": ssl_ver,

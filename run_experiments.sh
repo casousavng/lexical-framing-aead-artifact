@@ -17,7 +17,7 @@ python3 code/verify_openssl_and_kat.py
 echo "[Phase 3/5] Running multi-trial throughput, wire-size & bucket-padding benchmarks..."
 python3 code/benchmark_codecs.py
 
-echo "[Phase 4/5] Generating TCP/UDP PCAPs & running Suricata 8.0.8, nDPI 6.0, GFW, F4..."
+echo "[Phase 4/5] Generating TCP/UDP/HTTP PCAPs & running Suricata 8.0.8 (ET Open + custom), nDPI 6.0, GFW, F4..."
 python3 code/eval_dpi_and_pcap.py
 
 echo "[Phase 5/5] Running 8 blind detectors + 5-fold joint classifier on disjoint WikiText-2 test prose..."

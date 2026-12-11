@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """
-Real-Engine DPI Evaluation over Generated TCP & UDP PCAPs (SECRYPT 2027):
+Real-Engine DPI Evaluation over Generated TCP, UDP & HTTP PCAPs (SECRYPT 2027):
   - Pure-Python RFC-compliant PCAP / Ethernet / IPv4 / TCP (3-way handshake + PSH/ACK) & UDP writer
-  - Executes REAL Suricata 8.0.8 (`suricata -r <pcap> -S <rules>`)
-  - Executes REAL nDPI 6.0.0 (`ndpiReader -i <pcap>`) on BOTH TCP and UDP PCAPs
+  - Three carriers per profile: bare TCP and bare UDP to neutral port 44333, and an HTTP/1.1 POST
+    form field (text=<frame>) to port 80 with a server 200 OK response (text-bearing cover transport)
+  - Executes REAL Suricata 8.0.8 with the full ET Open ruleset (53k rules) PLUS six custom PCRE rules,
+    reporting ET Open and custom alerts separately, with an ET Open positive control (SID 2029232)
+  - Executes REAL nDPI 6.0.0 (`ndpiReader -i <pcap>`) on all carriers
   - Evaluates Wu et al. (USENIX Security 2023) GFW TCP first-data-packet filter
   - Evaluates external 234,454-word English dictionary check (F4) & UDP/IPv4 1,472 B MTU limit
-  - Includes Bucket-Padded (B=64) modes alongside unpadded modes across 18 profiles (36,000 packets)
+  - Includes Bucket-Padded (B=64) modes alongside unpadded modes across 18 profiles (36,000 frames)
 """
 
 from __future__ import annotations
 
+import concurrent.futures
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -20,7 +25,10 @@ import shutil
 import socket
 import struct
 import subprocess
+import tarfile
 import tempfile
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from crypto_core import aead_chacha20_poly1305_seal
@@ -41,6 +49,39 @@ DATA_DIR = BASE_DIR / "data"
 RESULTS_DIR = BASE_DIR / "results"
 PCAP_DIR = RESULTS_DIR / "pcaps"
 PCAP_DIR.mkdir(parents=True, exist_ok=True)
+ET_OPEN_DIR = RESULTS_DIR / "et_open"
+ET_OPEN_URL = "https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz"
+SURICATA_YAML_CANDIDATES = [
+    os.environ.get("SURICATA_YAML", ""),
+    "/opt/homebrew/etc/suricata/suricata.yaml",
+    "/usr/local/etc/suricata/suricata.yaml",
+    "/etc/suricata/suricata.yaml",
+]
+
+# Client inside HOME_NET, server in TEST-NET-2 (EXTERNAL_NET), so ET Open $HOME_NET -> $EXTERNAL_NET rules apply
+CLIENT_IP = socket.inet_aton("10.0.1.10")
+SERVER_IP = socket.inet_aton("198.51.100.20")
+
+HTTP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15"
+HTTP_RESPONSE = (
+    b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\nConnection: close\r\n\r\n"
+    b'{"ok":true}'
+)
+
+
+def http_post_form(frame: bytes, user_agent: str = HTTP_UA) -> bytes:
+    """Wraps a frame as an urlencoded chat-message form field inside an HTTP/1.1 POST."""
+    body = b"text=" + urllib.parse.quote_plus(frame).encode("ascii")
+    head = (
+        "POST /api/v1/messages HTTP/1.1\r\n"
+        "Host: chat.example.org\r\n"
+        f"User-Agent: {user_agent}\r\n"
+        "Accept: application/json\r\n"
+        "Content-Type: application/x-www-form-urlencoded\r\n"
+        f"Content-Length: {len(body)}\r\n"
+        "Connection: close\r\n\r\n"
+    ).encode("ascii")
+    return head + body
 
 
 # ==============================================================================
@@ -65,11 +106,20 @@ def _ipv4_header(src_ip: bytes, dst_ip: bytes, proto: int, payload_len: int, ip_
     return struct.pack("!BBHHHBBH4s4s", 0x45, 0, total_len, ip_id & 0xFFFF, 0x4000, 64, proto, csum, src_ip, dst_ip)
 
 
+# macOS-style SYN options (MSS 1460, WS 6, TS, SACK-permitted); an option-less SYN matches nDPI's zmap scanner fingerprint
+_SYN_OPTIONS = (
+    b"\x02\x04\x05\xb4" b"\x01" b"\x03\x03\x06" b"\x01\x01" b"\x08\x0a" + struct.pack("!II", 0x1A2B3C4D, 0) + b"\x04\x02" b"\x00\x00"
+)
+
+
 def _tcp_segment(src_ip: bytes, dst_ip: bytes, sport: int, dport: int, seq: int, ack: int, flags: int, payload: bytes) -> bytes:
-    hdr_no_csum = struct.pack("!HHIIBBHHH", sport, dport, seq & 0xFFFFFFFF, ack & 0xFFFFFFFF, 0x50, flags, 65535, 0, 0)
+    opts = _SYN_OPTIONS if flags & 0x02 else b""
+    off = ((20 + len(opts)) // 4) << 4
+    fields = (sport, dport, seq & 0xFFFFFFFF, ack & 0xFFFFFFFF, off, flags, 65535)
+    hdr_no_csum = struct.pack("!HHIIBBHHH", *fields, 0, 0) + opts
     pseudo = struct.pack("!4s4sBBH", src_ip, dst_ip, 0, 6, len(hdr_no_csum) + len(payload))
     csum = _inet_checksum(pseudo + hdr_no_csum + payload)
-    return struct.pack("!HHIIBBHHH", sport, dport, seq & 0xFFFFFFFF, ack & 0xFFFFFFFF, 0x50, flags, 65535, csum, 0) + payload
+    return struct.pack("!HHIIBBHHH", *fields, csum, 0) + opts + payload
 
 
 def _udp_datagram(src_ip: bytes, dst_ip: bytes, sport: int, dport: int, payload: bytes) -> bytes:
@@ -87,10 +137,10 @@ def _eth_frame(ip_pkt: bytes, reverse: bool = False) -> bytes:
     return dst + src + b"\x08\x00" + ip_pkt
 
 
-def write_tcp_flows_pcap(path: Path, payloads: list[bytes], dport: int = 8080) -> None:
-    """Writes each payload as a complete TCP flow (SYN -> SYN/ACK -> ACK -> PSH/ACK data -> FIN/ACK) for Suricata & nDPI."""
-    src_ip = socket.inet_aton("10.0.1.10")
-    dst_ip = socket.inet_aton("10.0.2.20")
+def write_tcp_flows_pcap(path: Path, payloads: list[bytes], dport: int = 8080, response: bytes = b"") -> None:
+    """Writes each payload as a complete TCP flow (SYN -> SYN/ACK -> ACK -> PSH/ACK data [-> server response] -> FIN/ACK)."""
+    src_ip = CLIENT_IP
+    dst_ip = SERVER_IP
     with path.open("wb") as f:
         # Global PCAP header (little-endian, snaplen 65535, Ethernet=1)
         f.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
@@ -127,17 +177,26 @@ def write_tcp_flows_pcap(path: Path, payloads: list[bytes], dport: int = 8080) -
                 seg = _tcp_segment(src_ip, dst_ip, sport, dport, c_seq + 1 + offset, s_seq + 1, 0x18, chunk)
                 write_pkt(_eth_frame(_ipv4_header(src_ip, dst_ip, 6, len(seg), ip_id) + seg, False)); ip_id += 1
                 offset += len(chunk)
-            # Server ACK + Client FIN/ACK
+            # Server ACK (+ optional application response, ACKed by client) + Client FIN/ACK
             seg = _tcp_segment(dst_ip, src_ip, dport, sport, s_seq + 1, c_seq + 1 + len(pl), 0x10, b"")
             write_pkt(_eth_frame(_ipv4_header(dst_ip, src_ip, 6, len(seg), ip_id) + seg, True)); ip_id += 1
-            seg = _tcp_segment(src_ip, dst_ip, sport, dport, c_seq + 1 + len(pl), s_seq + 1, 0x11, b"")
+            if response:
+                seg = _tcp_segment(dst_ip, src_ip, dport, sport, s_seq + 1, c_seq + 1 + len(pl), 0x18, response)
+                write_pkt(_eth_frame(_ipv4_header(dst_ip, src_ip, 6, len(seg), ip_id) + seg, True)); ip_id += 1
+            s_end = s_seq + 1 + len(response)
+            seg = _tcp_segment(src_ip, dst_ip, sport, dport, c_seq + 1 + len(pl), s_end, 0x11, b"")
             write_pkt(_eth_frame(_ipv4_header(src_ip, dst_ip, 6, len(seg), ip_id) + seg, False)); ip_id += 1
+            if response:
+                seg = _tcp_segment(dst_ip, src_ip, dport, sport, s_end, c_seq + 2 + len(pl), 0x11, b"")
+                write_pkt(_eth_frame(_ipv4_header(dst_ip, src_ip, 6, len(seg), ip_id) + seg, True)); ip_id += 1
+                seg = _tcp_segment(src_ip, dst_ip, sport, dport, c_seq + 2 + len(pl), s_end + 1, 0x10, b"")
+                write_pkt(_eth_frame(_ipv4_header(src_ip, dst_ip, 6, len(seg), ip_id) + seg, False)); ip_id += 1
 
 
 def write_udp_flows_pcap(path: Path, payloads: list[bytes], dport: int = 44333) -> None:
     """Writes payloads as unidirectional UDP/IPv4 datagrams on neutral port 44333."""
-    src_ip = socket.inet_aton("10.0.1.10")
-    dst_ip = socket.inet_aton("10.0.2.20")
+    src_ip = CLIENT_IP
+    dst_ip = SERVER_IP
     with path.open("wb") as f:
         f.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
         ts_sec = 1796910000
@@ -207,41 +266,93 @@ def gfw_tcp_first_payload_blocked(payload: bytes) -> tuple[bool, str]:
     return True, "blocked"
 
 
-def run_suricata_on_pcap(pcap_path: Path, rules_path: Path, conf_path: Path) -> dict:
+CUSTOM_SIDS = range(900001, 900007)
+
+
+def ensure_et_open() -> tuple[Path, str]:
+    """Fetches (once) and extracts the ET Open ruleset; returns (rules dir, tarball SHA-256)."""
+    tarball = ET_OPEN_DIR / "emerging.rules.tar.gz"
+    rules_dir = ET_OPEN_DIR / "rules"
+    ET_OPEN_DIR.mkdir(parents=True, exist_ok=True)
+    if not tarball.exists():
+        print(f"Downloading ET Open ruleset from {ET_OPEN_URL} ...")
+        urllib.request.urlretrieve(ET_OPEN_URL, tarball)
+    if not rules_dir.exists():
+        with tarfile.open(tarball, "r:gz") as tf:
+            if hasattr(tarfile, "data_filter"):
+                tf.extractall(ET_OPEN_DIR, filter="data")
+            else:
+                tf.extractall(ET_OPEN_DIR)
+    return rules_dir, hashlib.sha256(tarball.read_bytes()).hexdigest()
+
+
+def build_combined_rules(et_rules_dir: Path, custom_rules: Path) -> tuple[Path, int]:
+    """Concatenates every ET Open *.rules file with the custom rules into one -S file."""
+    combined = ET_OPEN_DIR / "combined_et_open_plus_custom.rules"
+    n_rules = 0
+    with combined.open("w", encoding="utf-8") as out:
+        for rf in sorted(et_rules_dir.glob("*.rules")):
+            for line in rf.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if line.startswith(("alert", "drop", "pass", "reject")):
+                    out.write(line + "\n")
+                    n_rules += 1
+        for line in custom_rules.read_text(encoding="ascii").splitlines():
+            if line.strip():
+                out.write(line + "\n")
+                n_rules += 1
+    return combined, n_rules
+
+
+def find_suricata_yaml() -> Path:
+    for c in SURICATA_YAML_CANDIDATES:
+        if c and Path(c).exists():
+            return Path(c)
+    raise FileNotFoundError("suricata.yaml not found; set SURICATA_YAML")
+
+
+def run_suricata_on_pcap(pcap_path: Path, rules_path: Path, conf_path: Path, classification: Path) -> dict:
+    """Runs Suricata in offline mode; splits alerted flows into custom rules (SIDs 900001-900006) and ET Open."""
     with tempfile.TemporaryDirectory(prefix="suri_") as tmp:
         cmd = [
             "suricata",
             "-c", str(conf_path),
             "-S", str(rules_path),
-            "-r", str(pcap_path),
             "-l", tmp,
-            "--set", "outputs.0.fast.enabled=no",
-            "--set", "outputs.1.eve-log.enabled=yes",
-            "--set", "outputs.1.eve-log.filetype=regular",
-            "--set", "outputs.1.eve-log.filename=eve.json",
+            "-k", "none",
+            "--set", f"classification-file={classification}",
+            "-r", str(pcap_path),
         ]
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        eve_path = Path(tmp) / "eve.json"
         by_sid: dict[int, int] = {}
-        flows_alerted: set[tuple] = set()
+        msgs: dict[int, str] = {}
+        flows_et: set[tuple] = set()
+        flows_custom: set[tuple] = set()
         total_alerts = 0
-        if eve_path.exists():
+        for eve_path in Path(tmp).glob("eve*.json"):
             with eve_path.open("r", encoding="utf-8", errors="ignore") as f:
                 for line in f:
+                    if '"alert"' not in line:
+                        continue
                     try:
                         ev = json.loads(line)
                     except json.JSONDecodeError:
                         continue
-                    if ev.get("event_type") == "alert":
-                        sid = int(ev.get("alert", {}).get("signature_id", 0))
-                        by_sid[sid] = by_sid.get(sid, 0) + 1
-                        flows_alerted.add((ev.get("src_port"), ev.get("dest_port"), ev.get("proto")))
-                        total_alerts += 1
+                    if ev.get("event_type") != "alert":
+                        continue
+                    sid = int(ev.get("alert", {}).get("signature_id", 0))
+                    by_sid[sid] = by_sid.get(sid, 0) + 1
+                    msgs[sid] = ev.get("alert", {}).get("signature", "")
+                    flow_key = (ev.get("src_port"), ev.get("dest_port"), ev.get("proto"))
+                    (flows_custom if sid in CUSTOM_SIDS else flows_et).add(flow_key)
+                    total_alerts += 1
         return {
             "returncode": proc.returncode,
             "total_alerts": total_alerts,
-            "flows_alerted": len(flows_alerted),
-            "alerts_by_sid": by_sid,
+            "flows_alerted_et_open": len(flows_et),
+            "flows_alerted_custom": len(flows_custom),
+            "alerts_by_sid": {str(k): v for k, v in sorted(by_sid.items())},
+            "signatures": {str(k): v for k, v in sorted(msgs.items())},
+            "stderr_tail": proc.stderr[-400:] if proc.returncode else "",
         }
 
 
@@ -260,6 +371,10 @@ def run_ndpi_on_pcap(pcap_path: Path) -> dict:
             in_risk = False
             continue
         if s.startswith("Risk stats"):
+            try:
+                risk_counts["__any__"] = int(s.split("found", 1)[1].split()[0])
+            except (IndexError, ValueError):
+                pass
             in_risk = True
             in_proto = False
             continue
@@ -352,25 +467,51 @@ def main() -> None:
         ]) + "\n",
         encoding="ascii",
     )
-    conf_path = RESULTS_DIR / "suricata_minimal.yaml"
-    conf_path.write_text(
-        "%YAML 1.1\n---\n"
-        "vars:\n  address-groups:\n    HOME_NET: \"[10.0.0.0/8]\"\n    EXTERNAL_NET: \"any\"\n"
-        "af-packet:\n  - interface: default\n"
-        "stream:\n  checksum-validation: yes\n  midstream: false\n"
-        "outputs:\n"
-        "  - fast:\n      enabled: no\n"
-        "  - eve-log:\n      enabled: yes\n      filetype: regular\n      filename: eve.json\n"
-        "      types:\n        - alert\n",
-        encoding="ascii",
-    )
+    et_rules_dir, et_sha256 = ensure_et_open()
+    combined_rules, n_rules = build_combined_rules(et_rules_dir, rules_path)
+    classification = et_rules_dir / "classification.config"
+    conf_path = find_suricata_yaml()
+
+    def suricata(pcap: Path) -> dict:
+        return run_suricata_on_pcap(pcap, combined_rules, conf_path, classification)
 
     N_PKTS = 1000
+
+    # ET Open positive control: identical HTTP POST flows, but with a User-Agent that ET Open flags (SID 2029232)
+    ctrl_pcap = PCAP_DIR / "positive_control_http_ua_dxd.pcap"
+    write_tcp_flows_pcap(ctrl_pcap, [http_post_form(b"hello world", user_agent="DxD")] * 100, dport=80, response=HTTP_RESPONSE)
+    ctrl = suricata(ctrl_pcap)
+    print(f"ET Open positive control: {ctrl['flows_alerted_et_open']}/100 flows alerted, SIDs {ctrl['alerts_by_sid']}")
+    neg_pcap = PCAP_DIR / "negative_control_http_benign.pcap"
+    write_tcp_flows_pcap(neg_pcap, [http_post_form(b"hello world")] * 100, dport=80, response=HTTP_RESPONSE)
+    neg = suricata(neg_pcap)
+    print(f"ET Open benign HTTP control: {neg['flows_alerted_et_open']}/100 flows alerted, SIDs {neg['alerts_by_sid']}")
+
     all_results: dict = {
         "n_packets_per_profile": N_PKTS,
         "external_dict_size": len(ext_dict),
         "suricata_version": subprocess.check_output(["suricata", "-V"], text=True).strip(),
+        "suricata_config": str(conf_path),
+        "et_open_url": ET_OPEN_URL,
+        "et_open_tarball_sha256": et_sha256,
+        "suricata_rules_loaded": n_rules,
         "ndpi_version": "nDPI 6.0.0",
+        "client_ip": socket.inet_ntoa(CLIENT_IP),
+        "server_ip": socket.inet_ntoa(SERVER_IP),
+        "positive_control_http_ua_dxd": {
+            "flows": 100,
+            "et_open_flows_alerted": ctrl["flows_alerted_et_open"],
+            "alerts_by_sid": ctrl["alerts_by_sid"],
+            "signatures": ctrl["signatures"],
+            "ndpi_risk_stats": run_ndpi_on_pcap(ctrl_pcap)["risk_stats"],
+        },
+        "negative_control_http_benign": {
+            "flows": 100,
+            "et_open_flows_alerted": neg["flows_alerted_et_open"],
+            "alerts_by_sid": neg["alerts_by_sid"],
+            "signatures": neg["signatures"],
+            "ndpi_risk_stats": run_ndpi_on_pcap(neg_pcap)["risk_stats"],
+        },
         "regimes": {},
     }
 
@@ -455,18 +596,30 @@ def main() -> None:
                 if (not blk) and (not f1) and (not f2) and (not f3) and (not f4_80):
                     pass_all_80 += 1
 
-            # Generate real TCP & UDP PCAPs on neutral port 44333 -> run REAL Suricata 8.0.8 & REAL nDPI 6.0.0
+            # Real TCP & UDP PCAPs on neutral port 44333 plus an HTTP POST form carrier on port 80
             tcp_pcap = PCAP_DIR / f"{regime_name}_{pname}_tcp.pcap"
             udp_pcap = PCAP_DIR / f"{regime_name}_{pname}_udp.pcap"
+            http_pcap = PCAP_DIR / f"{regime_name}_{pname}_http.pcap"
             write_tcp_flows_pcap(tcp_pcap, payloads, dport=44333)
             write_udp_flows_pcap(udp_pcap, payloads, dport=44333)
-            suri_tcp = run_suricata_on_pcap(tcp_pcap, rules_path, conf_path)
-            suri_udp = run_suricata_on_pcap(udp_pcap, rules_path, conf_path)
-            ndpi_tcp = run_ndpi_on_pcap(tcp_pcap)
-            ndpi_udp = run_ndpi_on_pcap(udp_pcap)
+            write_tcp_flows_pcap(http_pcap, [http_post_form(p) for p in payloads], dport=80, response=HTTP_RESPONSE)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+                f_st = ex.submit(suricata, tcp_pcap)
+                f_su = ex.submit(suricata, udp_pcap)
+                f_sh = ex.submit(suricata, http_pcap)
+                f_nt = ex.submit(run_ndpi_on_pcap, tcp_pcap)
+                f_nu = ex.submit(run_ndpi_on_pcap, udp_pcap)
+                f_nh = ex.submit(run_ndpi_on_pcap, http_pcap)
+                suri_tcp, suri_udp, suri_http = f_st.result(), f_su.result(), f_sh.result()
+                ndpi_tcp, ndpi_udp, ndpi_http = f_nt.result(), f_nu.result(), f_nh.result()
+
+            def pct(x: int) -> float:
+                return round(x / N_PKTS * 100.0, 2)
 
             entry = {
                 "mean_bytes": round(sum(sizes) / N_PKTS, 1),
+                "sd_bytes": round(math.sqrt(sum((s - sum(sizes) / N_PKTS) ** 2 for s in sizes) / (N_PKTS - 1)), 1),
+                "mean_tokens": round(sum(p.count(b" ") + 1 for p in payloads) / N_PKTS, 1),
                 "mean_entropy": round(sum(entropies) / N_PKTS, 4),
                 "udp_mtu_ok_pct": round(mtu_ok, 1),
                 "gfw_block_pct": round(gfw_blocked / N_PKTS * 100.0, 2),
@@ -477,19 +630,31 @@ def main() -> None:
                 "f4_strict_dict_pct": round(f4_strict_flag / N_PKTS * 100.0, 2),
                 "f4_80pct_dict_pct": round(f4_80_flag / N_PKTS * 100.0, 2),
                 "pass_gfw_f1_f4_80_pct": round(pass_all_80 / N_PKTS * 100.0, 2),
-                "suricata_tcp_alert_pct": round(suri_tcp["flows_alerted"] / N_PKTS * 100.0, 2),
+                "suricata_tcp_custom_pct": pct(suri_tcp["flows_alerted_custom"]),
+                "suricata_tcp_et_open_pct": pct(suri_tcp["flows_alerted_et_open"]),
+                "suricata_udp_custom_pct": pct(suri_udp["flows_alerted_custom"]),
+                "suricata_udp_et_open_pct": pct(suri_udp["flows_alerted_et_open"]),
+                "suricata_http_et_open_pct": pct(suri_http["flows_alerted_et_open"]),
                 "suricata_tcp_sids": suri_tcp["alerts_by_sid"],
-                "suricata_udp_alert_pct": round(suri_udp["flows_alerted"] / N_PKTS * 100.0, 2),
-                "ndpi_tcp_susp_entropy_pct": round(ndpi_tcp["susp_entropy_flows"] / N_PKTS * 100.0, 2),
+                "suricata_udp_sids": suri_udp["alerts_by_sid"],
+                "suricata_http_sids": suri_http["alerts_by_sid"],
+                "suricata_signatures": {**suri_tcp["signatures"], **suri_udp["signatures"], **suri_http["signatures"]},
+                "ndpi_tcp_susp_entropy_pct": pct(ndpi_tcp["susp_entropy_flows"]),
                 "ndpi_tcp_risk_stats": ndpi_tcp["risk_stats"],
-                "ndpi_udp_susp_entropy_pct": round(ndpi_udp["susp_entropy_flows"] / N_PKTS * 100.0, 2),
+                "ndpi_udp_susp_entropy_pct": pct(ndpi_udp["susp_entropy_flows"]),
                 "ndpi_udp_risk_stats": ndpi_udp["risk_stats"],
+                "ndpi_http_susp_entropy_pct": pct(ndpi_http["susp_entropy_flows"]),
+                "ndpi_http_risk_stats": ndpi_http["risk_stats"],
+                "ndpi_http_protocols": ndpi_http["detected_protocols"],
             }
             regime_out[pname] = entry
             print(
-                f"  {pname:23s} | {entry['mean_bytes']:6.1f}B | MTU:{entry['udp_mtu_ok_pct']:5.1f}% | "
-                f"GFW:{entry['gfw_block_pct']:5.1f}% | F4s/80:{entry['f4_strict_dict_pct']:5.1f}/{entry['f4_80pct_dict_pct']:5.1f}% | "
-                f"Suri:{entry['suricata_tcp_alert_pct']:5.1f}% | nDPI-TCP/UDP:{entry['ndpi_tcp_susp_entropy_pct']:5.1f}/{entry['ndpi_udp_susp_entropy_pct']:5.1f}%"
+                f"  {pname:23s} | {entry['mean_bytes']:6.1f}B | GFW:{entry['gfw_block_pct']:5.1f}% | "
+                f"F4s/80:{entry['f4_strict_dict_pct']:5.1f}/{entry['f4_80pct_dict_pct']:5.1f}% | "
+                f"Suri cust T/U:{entry['suricata_tcp_custom_pct']:5.1f}/{entry['suricata_udp_custom_pct']:5.1f}% "
+                f"ET T/U/H:{entry['suricata_tcp_et_open_pct']:5.1f}/{entry['suricata_udp_et_open_pct']:5.1f}/{entry['suricata_http_et_open_pct']:5.1f}% | "
+                f"nDPI-SE T/U/H:{entry['ndpi_tcp_susp_entropy_pct']:5.1f}/{entry['ndpi_udp_susp_entropy_pct']:5.1f}/{entry['ndpi_http_susp_entropy_pct']:5.1f}% "
+                f"HTTP risks:{ndpi_http['risk_stats']}"
             )
         all_results["regimes"][regime_name] = regime_out
 

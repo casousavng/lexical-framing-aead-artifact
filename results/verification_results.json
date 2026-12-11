@@ -49,8 +49,8 @@
     "aad": "secrypt27-kat",
     "std_base256_kat": "river did open than towards age idea island army since form music where this taking season team character total song year line their along high title term two because each title north although place again",
     "bip39_kat": "access arrive butter divorce gentle length romance three zoo mango they correct music laundry blame river certain sword super high miss auction desert join monster seed rent try",
-    "dm_huffman_kat": "site stone somerset a of and expose in doing a of the a written gasoline its the triumph video current graduate mile the an from kyle survivor no to as accompany",
-    "dm_arithmetic_kat": "how music voice today during in modern that of several by though relatively grayish greenwich technical peak banyuls cellular the the and the cup innocence local an house command",
+    "dm_huffman_kat": "site stone somerset a of and expose in doing a of the a written gasoline its the triumph video that formed oral the the ten over the slide team european stricken core at win four an place the version limit a of on was novel possible his were diameter different a de to of the its",
+    "dm_arithmetic_kat": "how music voice today during in modern that of several by though relatively grayish greenwich turkish was while was to town to she number the of by a directed he suffering son or the of as did is of guitar paper are its been head by they of to by on the october from march pictish in himself lost",
     "zero_shared_code_standalone_verified": true
   },
   "tamper_and_replay": {
@@ -85,19 +85,36 @@
     "n20_tag_msb_support": "7/20",
     "n256_nonce_msb_support": "256/256",
     "n256_tag_msb_support": "256/256",
-    "bip39_pre_last_distinct_in_2000": 1291,
-    "bip39_body_last_distinct_in_2000": 1251,
+    "bip39_pre_last_distinct_in_2000": 1276,
+    "bip39_body_last_distinct_in_2000": 1263,
     "bip39_expected_uniform_distinct_in_2000": 1276.9,
     "kerckhoffs_renewal_audit": {
       "trials": 1000,
+      "mean_words_m60": 81.1,
       "unpadded_byte_straddle_enc": 1000,
       "unpadded_byte_straddle_iid": 852,
       "unpadded_single_pkt_adv": 0.148,
+      "unpadded_adv_ci95": 0.022,
       "last_word_mean_bits_enc": 11.25,
       "last_word_mean_bits_iid": 9.3,
       "b64_784bit_straddle_enc": 1000,
       "b64_784bit_straddle_iid": 57,
-      "b64_single_pkt_adv": 0.943
+      "b64_single_pkt_adv": 0.943,
+      "b64_adv_ci95": 0.014
+    },
+    "kerckhoffs_fixed_count_audit": {
+      "trials": 1000,
+      "mean_words_m60": 116.0,
+      "unpadded_byte_straddle_enc": 848,
+      "unpadded_byte_straddle_iid": 832,
+      "unpadded_single_pkt_adv": 0.016,
+      "unpadded_adv_ci95": 0.032,
+      "last_word_mean_bits_enc": 9.34,
+      "last_word_mean_bits_iid": 9.17,
+      "b64_784bit_straddle_enc": 0,
+      "b64_784bit_straddle_iid": 0,
+      "b64_single_pkt_adv": 0.0,
+      "b64_adv_ci95": 0.0
     }
   }
 }

@@ -14,6 +14,8 @@ Unified Lexical Authenticated Encryption Codecs for SECRYPT 2027 Study:
 Security Hardening:
   - Per-codec HKDF-SHA256 (RFC 5869) subkeys (K_aead, K_hdr) for all AEAD framing codecs.
   - Strict MAC-before-tail/re-encode verification and uniform AuthenticationError on all open() failures.
+  - Distribution-matched codecs emit a public fixed word count r = R(8|Blob|) (stopping="fixed", default)
+    instead of stopping at the first word covering 8|Blob| bits (stopping="renewal", legacy pitfall).
 """
 
 from __future__ import annotations
@@ -49,6 +51,80 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def load_lexicon_bundle() -> dict:
     return json.loads((DATA_DIR / "lexicons.json").read_text(encoding="ascii"))
+
+
+FIXED_COUNT_SEC_BITS = 40
+_SEAL_RETRIES = 8
+
+
+class FixedWordCount:
+    """
+    Public word-count schedule r = R(n) for distribution-matched framing.
+
+    R(n) is the smallest r such that the Chernoff bound on
+        Pr[ sum_{i<r} cost(w_i) < n + slack ],  w_i i.i.d. ~ Q,
+    is at most 2^-sec_bits, where cost(w) is the Huffman code length or the
+    arithmetic self-information -log2 Q(w). Because r depends only on the public
+    blob length, emitted frames are exactly r i.i.d. Q-words except on the
+    (<= 2^-sec_bits) event that r words do not cover the blob, which seal() handles
+    by resampling the nonce.
+    """
+
+    def __init__(self, costs_probs: list[tuple[float, float]], slack_bits: int = 0, sec_bits: int = FIXED_COUNT_SEC_BITS) -> None:
+        grouped: dict[float, float] = {}
+        for c, p in costs_probs:
+            grouped[c] = grouped.get(c, 0.0) + p
+        thetas = [k / 160.0 for k in range(1, 241)]
+        self._grid = [
+            (th, math.log(sum(p * math.exp(-th * c) for c, p in grouped.items()))) for th in thetas
+        ]
+        self.slack_bits = slack_bits
+        self.sec_bits = sec_bits
+        self._cache: dict[int, int] = {}
+
+    def log2_tail_bound(self, nbits: int, r: int) -> float:
+        target = nbits + self.slack_bits
+        return min(th * target + r * lm for th, lm in self._grid) / math.log(2.0)
+
+    def __call__(self, nbits: int) -> int:
+        cached = self._cache.get(nbits)
+        if cached is not None:
+            return cached
+        hi = 1
+        while self.log2_tail_bound(nbits, hi) > -self.sec_bits:
+            hi *= 2
+        lo = hi // 2 + 1 if hi > 1 else 1
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if self.log2_tail_bound(nbits, mid) <= -self.sec_bits:
+                hi = mid
+            else:
+                lo = mid + 1
+        self._cache[nbits] = lo
+        return lo
+
+
+def hdr_keystream(k_hdr: bytes, nonce: bytes, nbytes: int, first_counter: int = 1) -> bytes:
+    n_blocks = (nbytes + 63) // 64
+    return b"".join(chacha20_block(k_hdr, first_counter + i, nonce) for i in range(n_blocks))[:nbytes]
+
+
+class LazyTailStream:
+    """Blob || ChaCha20(K_hdr, counters 1.., nonce), extended one 64-byte block at a time on demand."""
+
+    __slots__ = ("buf", "k_hdr", "nonce", "ctr")
+
+    def __init__(self, prefix: bytes, k_hdr: bytes, nonce: bytes) -> None:
+        self.buf = bytearray(prefix)
+        self.k_hdr = k_hdr
+        self.nonce = nonce
+        self.ctr = 1
+
+    def byte(self, i: int) -> int:
+        while i >= len(self.buf):
+            self.buf += chacha20_block(self.k_hdr, self.ctr, self.nonce)
+            self.ctr += 1
+        return self.buf[i]
 
 
 def strict_split_ascii(wire: str) -> list[str]:
@@ -627,6 +703,8 @@ class DistMatchedHuffmanAEAD:
         matched to WikiText-2 train unigram probabilities (N=14,602).
       - Strict MAC-first verification (Poly1305 runs even on masked-length mismatch) + post-MAC
         canonical re-encoding check + uniform AuthenticationError.
+      - stopping="fixed" (default): emits exactly R(8|Blob|) words from Blob || tau;
+        stopping="renewal": legacy first-word-covering-8|Blob| stop (Kerckhoffs boundary leak).
     """
 
     def __init__(
@@ -637,7 +715,11 @@ class DistMatchedHuffmanAEAD:
         dm_counts: list[int],
         bucket_size: int = 0,
         use_seq: bool = False,
+        stopping: str = "fixed",
+        sec_bits: int = FIXED_COUNT_SEC_BITS,
     ) -> None:
+        if stopping not in ("fixed", "renewal"):
+            raise ValueError("stopping must be 'fixed' or 'renewal'.")
         self.k_aead, self.k_hdr = derive_codec_subkeys(master_key, "DMHUFF")
         self.v_op = list(v_op)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
@@ -645,6 +727,32 @@ class DistMatchedHuffmanAEAD:
         self.word_to_code, self.root, self.max_depth, self.kl_div = build_canonical_huffman(dm_words, dm_counts)
         self.bucket_size = bucket_size
         self.use_seq = use_seq
+        self.stopping = stopping
+        self.word_count = FixedWordCount(
+            [(float(d), 2.0 ** (-d)) for _, d in self.word_to_code.values()], slack_bits=0, sec_bits=sec_bits
+        )
+        mode = f"W=FIX{sec_bits}|" if stopping == "fixed" else ""
+        self._aad_prefix = f"DMHUFF|B={bucket_size}|S={int(use_seq)}|{mode}".encode("ascii")
+
+    def _fixed_words(self, blob: bytes, nonce: bytes, r: int) -> tuple[list[str], bool]:
+        """Decodes exactly r words from Blob || tau; returns (words, covered) with covered = all blob bits consumed."""
+        stream = LazyTailStream(blob, self.k_hdr, nonce)
+        blob_bits = len(blob) * 8
+        out: list[str] = []
+        cur = self.root
+        pos = 0
+        i = 0
+        while True:
+            b = stream.byte(i)
+            i += 1
+            for shift in (7, 6, 5, 4, 3, 2, 1, 0):
+                cur = cur.right if ((b >> shift) & 1) else cur.left  # type: ignore[assignment]
+                pos += 1
+                if cur.sym is not None:
+                    out.append(self.dm_words[cur.sym])
+                    cur = self.root
+                    if len(out) == r:
+                        return out, pos >= blob_bits
 
     def _bytes_to_words(self, blob: bytes, tail_bytes: bytes) -> list[str]:
         out: list[str] = []
@@ -687,19 +795,28 @@ class DistMatchedHuffmanAEAD:
         nonce: Optional[bytes] = None,
         seq: Optional[int] = None,
     ) -> str:
-        nonce = os.urandom(12) if nonce is None else nonce
-        hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
         plain = pack_operational_indices(
             words, self.op_to_id, seq=seq if self.use_seq else None, bucket_size=self.bucket_size
         )
-        len_masked = bytes([
-            ((len(plain) >> 8) & 0xFF) ^ hdr_ks[0],
-            (len(plain) & 0xFF) ^ hdr_ks[1],
-        ])
-        aad_eff = f"DMHUFF|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
-        ct, tag = aead_chacha20_poly1305_seal(self.k_aead, nonce, plain, aad_eff)
-        blob = nonce + len_masked + ct + tag
-        return " ".join(self._bytes_to_words(blob, hdr_ks[2:10]))
+        fixed_nonce = nonce
+        for _ in range(_SEAL_RETRIES):
+            nonce = os.urandom(12) if fixed_nonce is None else fixed_nonce
+            hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
+            len_masked = bytes([
+                ((len(plain) >> 8) & 0xFF) ^ hdr_ks[0],
+                (len(plain) & 0xFF) ^ hdr_ks[1],
+            ])
+            aad_eff = self._aad_prefix + len_masked + aad
+            ct, tag = aead_chacha20_poly1305_seal(self.k_aead, nonce, plain, aad_eff)
+            blob = nonce + len_masked + ct + tag
+            if self.stopping == "renewal":
+                return " ".join(self._bytes_to_words(blob, hdr_ks[2:10]))
+            out, covered = self._fixed_words(blob, nonce, self.word_count(len(blob) * 8))
+            if covered:
+                return " ".join(out)
+            if fixed_nonce is not None:
+                break
+        raise RuntimeError("Fixed word count did not cover the blob; resample the nonce.")
 
     def open(
         self,
@@ -721,7 +838,10 @@ class DistMatchedHuffmanAEAD:
             blob_bytes = 14 + ct_len + 16
             blob_bits = blob_bytes * 8
             extra = total_bits - blob_bits
-            len_ok = 0 <= extra < self.max_depth
+            if self.stopping == "renewal":
+                len_ok = 0 <= extra < self.max_depth
+            else:
+                len_ok = extra >= 0 and len(tokens) == self.word_count(blob_bits)
 
             if len_ok:
                 blob = (acc >> extra).to_bytes(blob_bytes, "big")
@@ -734,7 +854,7 @@ class DistMatchedHuffmanAEAD:
                 ct = bytes(fb_ct_len)
                 tag = bytes(16)
 
-            aad_eff = f"DMHUFF|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
+            aad_eff = self._aad_prefix + len_masked + aad
             otk = poly1305_key_gen(self.k_aead, nonce)
             expected = poly1305_mac(poly1305_aead_input(aad_eff, ct), otk)
             mac_ok = hmac.compare_digest(expected, tag)
@@ -742,7 +862,11 @@ class DistMatchedHuffmanAEAD:
                 raise AuthenticationError("Authentication failed.")
 
             # Canonical trailing-bit re-encode check strictly post-MAC
-            if self._bytes_to_words(blob, hdr_ks[2:10]) != tokens:
+            if self.stopping == "renewal":
+                reencoded = self._bytes_to_words(blob, hdr_ks[2:10])
+            else:
+                reencoded, _ = self._fixed_words(blob, nonce, len(tokens))
+            if reencoded != tokens:
                 raise AuthenticationError("Authentication failed.")
             plain = chacha20_xor(self.k_aead, 1, nonce, ct)
             return unpack_operational_indices(
@@ -806,7 +930,11 @@ class DistMatchedArithmeticAEAD:
         probabilities with D_KL = 1.37e-4 bits/word (eliminating Huffman dyadic rounding).
       - Per-codec HKDF-SHA256 subkeys (K_aead, K_hdr), MAC-first length verification (blocking
         pre-MAC header-length oracles), post-MAC canonical re-encode check, uniform AuthenticationError.
+      - stopping="fixed" (default): emits exactly R(8|Blob|) words (Chernoff on -log2 Q with a
+        40-bit coder-lag slack); stopping="renewal": legacy stop once emitted bits reach 8|Blob|.
     """
+
+    _ARITH_SLACK_BITS = 40
 
     def __init__(
         self,
@@ -816,7 +944,11 @@ class DistMatchedArithmeticAEAD:
         dm_counts: list[int],
         bucket_size: int = 0,
         use_seq: bool = False,
+        stopping: str = "fixed",
+        sec_bits: int = FIXED_COUNT_SEC_BITS,
     ) -> None:
+        if stopping not in ("fixed", "renewal"):
+            raise ValueError("stopping must be 'fixed' or 'renewal'.")
         self.k_aead, self.k_hdr = derive_codec_subkeys(master_key, "DMARITH")
         self.v_op = list(v_op)
         self.op_to_id = {w: i for i, w in enumerate(self.v_op)}
@@ -825,16 +957,41 @@ class DistMatchedArithmeticAEAD:
         self.cum, self.kl_div = build_arithmetic_cdf(dm_counts)
         self.bucket_size = bucket_size
         self.use_seq = use_seq
+        self.stopping = stopping
+        freqs = [self.cum[i + 1] - self.cum[i] for i in range(len(self.dm_words))]
+        self.max_cost_bits = max(-math.log2(f / _ARITH_TOTAL_FREQ) for f in freqs)
+        self.word_count = FixedWordCount(
+            [(-math.log2(f / _ARITH_TOTAL_FREQ), f / _ARITH_TOTAL_FREQ) for f in freqs],
+            slack_bits=self._ARITH_SLACK_BITS,
+            sec_bits=sec_bits,
+        )
+        mode = f"W=FIX{sec_bits}|" if stopping == "fixed" else ""
+        self._aad_prefix = f"DMARITH|B={bucket_size}|S={int(use_seq)}|{mode}".encode("ascii")
 
-    def _bits_to_words(self, blob: bytes, tail_bytes: bytes) -> list[str]:
-        stream = blob + tail_bytes
-        n_stream_bits = len(stream) * 8
+    def _bits_to_words(self, blob: bytes, tail_bytes: bytes, n_words: Optional[int] = None) -> list[str]:
+        out, _ = self._decode_words(blob, tail_bytes, n_words)
+        return out
+
+    def _decode_words(
+        self, blob: bytes, tail_bytes: Optional[bytes], n_words: Optional[int], nonce: Optional[bytes] = None
+    ) -> tuple[list[str], int]:
+        """Inverse arithmetic decoding of Blob || tail (tail_bytes=None: lazy K_hdr keystream); returns (words, bits emitted)."""
         target_bits = len(blob) * 8
+        if tail_bytes is None:
+            lazy = LazyTailStream(blob, self.k_hdr, nonce)  # type: ignore[arg-type]
+            n_stream_bits = 1 << 62
 
-        def get_bit(idx: int) -> int:
-            if idx >= n_stream_bits:
-                return 0
-            return (stream[idx >> 3] >> (7 - (idx & 7))) & 1
+            def get_bit(idx: int) -> int:
+                return (lazy.byte(idx >> 3) >> (7 - (idx & 7))) & 1
+
+        else:
+            stream = blob + tail_bytes
+            n_stream_bits = len(stream) * 8
+
+            def get_bit(idx: int) -> int:
+                if idx >= n_stream_bits:
+                    return 0
+                return (stream[idx >> 3] >> (7 - (idx & 7))) & 1
 
         low = 0
         high = _ARITH_FULL - 1
@@ -847,7 +1004,7 @@ class DistMatchedArithmeticAEAD:
         cum = self.cum
         out: list[str] = []
 
-        while emitted < target_bits:
+        while (emitted < target_bits) if n_words is None else (len(out) < n_words):
             rng = high - low + 1
             scaled = ((code - low + 1) * _ARITH_TOTAL_FREQ - 1) // rng
             sym = bisect.bisect_right(cum, scaled) - 1
@@ -877,7 +1034,9 @@ class DistMatchedArithmeticAEAD:
                     bit_pos += 1
                 else:
                     break
-        return out
+        if bit_pos > n_stream_bits:
+            raise RuntimeError("Insufficient tail keystream for arithmetic decoding.")
+        return out, emitted
 
     def _words_to_bytes_prefix(self, tokens: list[str]) -> bytes:
         low = 0
@@ -939,19 +1098,29 @@ class DistMatchedArithmeticAEAD:
         nonce: Optional[bytes] = None,
         seq: Optional[int] = None,
     ) -> str:
-        nonce = os.urandom(12) if nonce is None else nonce
-        hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
         plain = pack_operational_indices(
             words, self.op_to_id, seq=seq if self.use_seq else None, bucket_size=self.bucket_size
         )
-        len_masked = bytes([
-            ((len(plain) >> 8) & 0xFF) ^ hdr_ks[0],
-            (len(plain) & 0xFF) ^ hdr_ks[1],
-        ])
-        aad_eff = f"DMARITH|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
-        ct, tag = aead_chacha20_poly1305_seal(self.k_aead, nonce, plain, aad_eff)
-        blob = nonce + len_masked + ct + tag
-        return " ".join(self._bits_to_words(blob, self._tail_stream(nonce)))
+        fixed_nonce = nonce
+        for _ in range(_SEAL_RETRIES):
+            nonce = os.urandom(12) if fixed_nonce is None else fixed_nonce
+            hdr_ks = chacha20_block(self.k_hdr, 0, nonce)
+            len_masked = bytes([
+                ((len(plain) >> 8) & 0xFF) ^ hdr_ks[0],
+                (len(plain) & 0xFF) ^ hdr_ks[1],
+            ])
+            aad_eff = self._aad_prefix + len_masked + aad
+            ct, tag = aead_chacha20_poly1305_seal(self.k_aead, nonce, plain, aad_eff)
+            blob = nonce + len_masked + ct + tag
+            if self.stopping == "renewal":
+                return " ".join(self._bits_to_words(blob, self._tail_stream(nonce)))
+            r = self.word_count(len(blob) * 8)
+            out, emitted = self._decode_words(blob, None, r, nonce)
+            if emitted >= len(blob) * 8 or len(self._words_to_bytes_prefix(out)) >= len(blob):
+                return " ".join(out)
+            if fixed_nonce is not None:
+                break
+        raise RuntimeError("Fixed word count did not cover the blob; resample the nonce.")
 
     def open(
         self,
@@ -971,6 +1140,8 @@ class DistMatchedArithmeticAEAD:
             ct_len = ((len_masked[0] ^ hdr_ks[0]) << 8) | (len_masked[1] ^ hdr_ks[1])
             blob_bytes = 14 + ct_len + 16
             len_ok = len(rec) >= blob_bytes
+            if self.stopping == "fixed":
+                len_ok = len_ok and len(tokens) == self.word_count(blob_bytes * 8)
 
             if len_ok:
                 blob = rec[:blob_bytes]
@@ -982,7 +1153,7 @@ class DistMatchedArithmeticAEAD:
                 ct = rec[14:-16]
                 tag = rec[-16:]
 
-            aad_eff = f"DMARITH|B={self.bucket_size}|S={int(self.use_seq)}|".encode("ascii") + len_masked + aad
+            aad_eff = self._aad_prefix + len_masked + aad
             otk = poly1305_key_gen(self.k_aead, nonce)
             expected = poly1305_mac(poly1305_aead_input(aad_eff, ct), otk)
             mac_ok = hmac.compare_digest(expected, tag)
@@ -990,7 +1161,11 @@ class DistMatchedArithmeticAEAD:
                 raise AuthenticationError("Authentication failed.")
 
             # Canonical wire verification strictly post-MAC (rejects appended/altered trailing words)
-            if self._bits_to_words(blob, self._tail_stream(nonce)) != tokens:
+            if self.stopping == "renewal":
+                reencoded = self._bits_to_words(blob, self._tail_stream(nonce))
+            else:
+                reencoded, _ = self._decode_words(blob, None, len(tokens), nonce)
+            if reencoded != tokens:
                 raise AuthenticationError("Authentication failed.")
             plain = chacha20_xor(self.k_aead, 1, nonce, ct)
             return unpack_operational_indices(
@@ -1118,33 +1293,38 @@ def run_codec_self_tests() -> None:
     except ValueError:
         pass
 
-    # 5. DM-Huffman (N=14,602)
-    huff = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, use_seq=True)
-    for m in (1, 6, 15, 60):
-        wh = huff.seal(sample[:m], aad=b"huff", seq=m)
-        dec, seq = huff.open(wh, aad=b"huff", replay_window=ReplayWindow(64))
-        assert dec == sample[:m] and seq == m
-    # Verify appended word rejection
-    try:
-        huff.open(wh + " the", aad=b"huff")
-        raise AssertionError("DM-Huffman appended token not rejected!")
-    except AuthenticationError:
-        pass
-
-    # 6. DM-Arithmetic (N=14,602)
-    arith = DistMatchedArithmeticAEAD(key, v_op, dm_w, dm_c, use_seq=True)
-    for m in (1, 6, 15, 60):
-        wa = arith.seal(sample[:m], aad=b"arith", seq=m)
-        dec, seq = arith.open(wa, aad=b"arith", replay_window=ReplayWindow(64))
-        assert dec == sample[:m] and seq == m
-    # Verify appended word & single-word mutation rejection
-    for mutated in (wa + " the", " ".join(["and" if i == 0 else t for i, t in enumerate(wa.split(" "))])):
-        if mutated != wa:
+    # 5. DM-Huffman (N=14,602), fixed word count (default) and legacy renewal stopping
+    for stopping in ("renewal", "fixed"):
+        huff = DistMatchedHuffmanAEAD(key, v_op, dm_w, dm_c, use_seq=True, stopping=stopping)
+        for m in (1, 6, 15, 60):
+            wh = huff.seal(sample[:m], aad=b"huff", seq=m)
+            dec, seq = huff.open(wh, aad=b"huff", replay_window=ReplayWindow(64))
+            assert dec == sample[:m] and seq == m
+        for mutated in (wh + " the", " ".join(wh.split(" ")[:-1])):
             try:
-                arith.open(mutated, aad=b"arith")
-                raise AssertionError("DM-Arithmetic mutation not rejected!")
+                huff.open(mutated, aad=b"huff")
+                raise AssertionError("DM-Huffman appended/truncated token not rejected!")
             except AuthenticationError:
                 pass
+
+    # 6. DM-Arithmetic (N=14,602), fixed word count (default) and legacy renewal stopping
+    for stopping in ("renewal", "fixed"):
+        arith = DistMatchedArithmeticAEAD(key, v_op, dm_w, dm_c, use_seq=True, stopping=stopping)
+        for m in (1, 6, 15, 60):
+            wa = arith.seal(sample[:m], aad=b"arith", seq=m)
+            dec, seq = arith.open(wa, aad=b"arith", replay_window=ReplayWindow(64))
+            assert dec == sample[:m] and seq == m
+        for mutated in (
+            wa + " the",
+            " ".join(wa.split(" ")[:-1]),
+            " ".join(["and" if i == 0 else t for i, t in enumerate(wa.split(" "))]),
+        ):
+            if mutated != wa:
+                try:
+                    arith.open(mutated, aad=b"arith")
+                    raise AssertionError("DM-Arithmetic mutation not rejected!")
+                except AuthenticationError:
+                    pass
 
     # 7. NIST FF1 (radix 256)
     ff1 = FF1LexicalCipher(key[:16], v_op, v_bal)
@@ -1155,6 +1335,8 @@ def run_codec_self_tests() -> None:
         f"lexical_codecs.py ALL self-tests PASSED!\n"
         f"  DM-Huffman KL(Q||P)    = {huff.kl_div:.6f} bits/word (max_depth={huff.max_depth})\n"
         f"  DM-Arithmetic KL(Q||P) = {arith.kl_div:.8f} bits/word\n"
+        f"  Fixed word count R(8|Blob|) at m=60 (94 B): Huffman {huff.word_count(752)}, "
+        f"Arithmetic {arith.word_count(752)} words (2^-{FIXED_COUNT_SEC_BITS} coverage failure)\n"
         f"  Sample 60w sizes -> Std256: {len(std.seal(sample[:60], seq=1))} B (B=64), "
         f"BitPack: {len(wb)} B, BIP-39: {len(wbip)} B, "
         f"DM-Huff: {len(wh)} B, DM-Arith: {len(wa)} B"
